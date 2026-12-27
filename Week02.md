@@ -1,135 +1,161 @@
-# Networking Fundamentals: Simple Notes
+# Week 2: How the internet works, from my laptop to Google
 
-## 1. The Basics
+**Memory chain for the week:**
+**DHCP** gives me an address → **ARP** finds my gateway's MAC → **DNS** turns a name into an IP → **subnet mask** says "not local, use the gateway" → **TCP** opens the connection → **packets** carry the data → **NAT** swaps my private IP → **routers** hop it across → the reply comes back
 
-- **Network:** devices connected so they can share data.
-- **Bit** = 0 or 1. **Byte** = 8 bits.
-- **Bandwidth** = how much data can flow (the width of the pipe).
-- **Latency** = how long data takes to get there and back, in ms (the length of the pipe).
-- **Protocol:** a set of rules for how devices talk (TCP, UDP, HTTP, DNS, DHCP, ARP).
-- **The internet:** millions of networks joined by cables (including undersea ones). Your request is cut into **packets**, which cross routers and are rebuilt at the destination.
+The big story at the bottom of this file shows all of it happening in order, with my own numbers.
 
 ---
 
-## 2. Addresses: Who Is Who
+## 1. The basics
+
+| Word | Plain meaning | Picture it as |
+|---|---|---|
+| Network | Devices joined so they can share data | Houses joined by roads |
+| Bit / Byte | A bit is 0 or 1. A byte is 8 bits | |
+| Bandwidth | How much data can flow at once | How wide the pipe is |
+| Latency | How long data takes to arrive (in ms). Ping shows the **round trip**: there and back | How long the pipe is |
+| Protocol | A set of rules for how devices talk (TCP, UDP, HTTP, DNS, DHCP, ARP) | The language both sides agree to speak |
+| Packet | A small piece of data. Big things are cut into packets and rebuilt at the other end | One page of a letter sent in separate envelopes |
+
+---
+
+## 2. Addresses: who is who
 
 | | IP address | MAC address |
 |---|---|---|
-| What | Logical address | Hardware ID of a network card |
-| Used for | Finding a device across networks | Delivery on the local network only |
-| Changes? | Yes (new network, new IP) | Usually no (can be randomised) |
-| Example | `10.33.128.30` | `4C-EB-BD-13-28-EF` |
+| What it is | A logical address, given by the network | The ID burned into a network card |
+| Used for | Finding a device across networks | Delivering on the **local** network only |
+| Changes? | Yes, new network = new IP | Usually no, but phones and Windows can use a random one per Wi-Fi |
+| Mine | `10.33.128.30` | `4C-EB-BD-13-28-EF` |
+| Picture it as | The house address on a letter | The name of the person inside the house |
 
-**IPv4:** 32 bits, four numbers (octets) from 0 to 255, e.g. `192.168.1.100`.
-**IPv6:** 128 bits, a far bigger address space.
+**Why each IPv4 number stops at 255:** each of the four numbers is 8 bits. The biggest 8-bit number is `11111111` = 128+64+32+16+8+4+2+1 = **255**. So `192.168.1.256` is impossible.
+
+- **IPv4:** 32 bits, four numbers from 0 to 255, like `192.168.1.100`.
+- **IPv6:** 128 bits, written in hex, like `2a00:1450:4003:804::200e`. Far more addresses.
 
 **Private vs public**
-- Private: used inside a local network (`10.x.x.x`, `192.168.x.x`). Not reachable directly from the internet.
-- Public: identifies your network on the internet. Given by your ISP.
 
-**NAT:** the router swaps your private IP for its public IP when you go online, and remembers who asked for what so replies reach the right device. Many devices share one public IP.
-
----
-
-## 3. Subnetting
-
-**Subnet mask:** says which part of an IP is the *network* and which is the *host* (device).
-
-`192.168.1.100` with mask `255.255.255.0` (`/24`): `192.168.1` is the network, `100` is the device.
-
-| Address type | Meaning | Example |
-|---|---|---|
-| Network address | Names the network itself | 192.168.1.0 |
-| Host address | One device | 192.168.1.100 |
-| Broadcast | Sends to everyone on the subnet | 192.168.1.255 |
-| Default gateway | The way out to other networks (your router) | 192.168.1.254 |
-
-**Counting hosts for `/24`:** 32 − 24 = 8 host bits. Usable hosts = 2⁸ − 2 = **254** (minus network and broadcast).
-Range: `.1` to `.254`.
-
-**Why subnet?** Efficiency, security (separate groups, e.g. café staff vs customer Wi-Fi) and easier control.
-
----
-
-## 4. ARP: IP to MAC
-
-- Wires and Wi-Fi deliver by **MAC**, but you know the **IP**. ARP bridges that.
-- **ARP request** (broadcast): "Who has 10.33.128.86?"
-- **ARP reply:** "I do. My MAC is 62-03-03-55-b0-00."
-- **ARP cache** stores the answers so it doesn't have to ask again.
-- Only works on the **local** network. For anything outside, you find the MAC of your gateway.
-- **Security:** ARP has no way to verify replies, so an attacker can lie (ARP spoofing).
-
----
-
-## 5. DHCP: Automatic Addresses
-
-DHCP hands out IP addresses automatically (your router or phone hotspot is usually the DHCP server).
-
-**DORA:**
-1. **D**iscover: "Any DHCP server out there?"
-2. **O**ffer: "You can have 10.33.128.30."
-3. **R**equest: "I'll take it."
-4. **A**CK: "Confirmed."
-
-- **Dynamic IP:** from DHCP, on a time-limited **lease**. Can change.
-- **Static IP:** set by hand. Good for servers and printers.
-
----
-
-## 6. DNS: Names to IPs
-
-DNS is the internet's phone book: `google.com` becomes an IP address.
-
-**The journey (cache first, then ask):**
-1. Your computer's cache
-2. Recursive DNS server (does the searching for you, usually your ISP)
-3. Root server ("go to the .com TLD")
-4. TLD server ("go to this nameserver")
-5. Authoritative server (holds the real records and gives the answer)
-6. Answer returns and is cached
-
-| Server | One-liner |
+| Private ranges (inside a home or hotspot) | Public |
 |---|---|
-| Recursive | Finds the answer for you |
-| Root | Where should I look? |
-| TLD | Which domain's server? |
-| Authoritative | Here's the real answer |
+| `10.0.0.0` to `10.255.255.255` | Given by the ISP |
+| `172.16.0.0` to `172.31.255.255` | Identifies my whole network on the internet |
+| `192.168.0.0` to `192.168.255.255` | |
 
-**Reading a domain right to left:** `admin.tryhackme.com`
-- `.com` = TLD (gTLD like .com/.org, or ccTLD like .gh/.uk)
-- `tryhackme` = second-level domain (the part you buy)
-- `admin` = subdomain (created free by the owner)
-- Limits: 63 characters per part, 253 in total, only `a-z 0-9 -`, no hyphen at the start or end.
+**NAT:** my router swaps my private IP for its one public IP when I go online, and keeps a list of who asked for what, so replies come back to the right device. That's how many devices share one public IP.
+
+---
+
+## 3. Subnet mask: "is it on my network or not?"
+
+The mask splits an IP into two parts: the **network** part (which street) and the **host** part (which house).
+
+**Worked example with my numbers:** IP `10.33.128.30`, mask `255.255.255.0` (also written `/24`)
+1. `255` means "this number must match", `0` means "this number can be anything".
+2. So the network is `10.33.128.x`, and my laptop is house number `30`.
+3. My phone `10.33.128.86` starts with `10.33.128` → **same network**, talk to it directly.
+4. Google `142.251.140.238` doesn't → **different network**, send it to the gateway.
+
+| Address type | Meaning | On my hotspot |
+|---|---|---|
+| Network address | The name of the network itself | `10.33.128.0` |
+| Host address | One device | `10.33.128.30` (me) |
+| Broadcast | Goes to every device on the network | `10.33.128.255` |
+| Default gateway | The way out to other networks | `10.33.128.86` (my phone) |
+
+**Counting hosts in a /24:** 32 bits − 24 = 8 bits left for hosts. 2⁸ = 256, minus the network address and the broadcast = **254 usable** (`.1` to `.254`).
+
+**Why split networks?** Speed, safety (for example, a café keeps staff computers away from customer Wi-Fi), and easier control.
+
+---
+
+## 4. ARP: from IP to MAC
+
+Wi-Fi and cables deliver by **MAC**, but I usually only know the **IP**. ARP fills that gap.
+
+**Scenario:**
+1. My laptop wants to send to `10.33.128.86`, but doesn't know its MAC.
+2. It shouts to everyone on the network (broadcast): "Who has 10.33.128.86?"
+3. My phone answers: "That's me, my MAC is `62-03-03-55-b0-00`."
+4. My laptop saves the answer in its **ARP cache** (`arp -a` shows it), so it doesn't have to shout again.
+
+- ARP only works on the **local** network. For anything outside, the laptop only ever needs the **gateway's** MAC.
+- **Weak spot:** ARP believes any answer. An attacker can answer "I'm 10.33.128.86" with their own MAC (**ARP spoofing**), and my traffic goes through them first.
+
+---
+
+## 5. DHCP: getting an address automatically
+
+My phone hotspot is the DHCP server here. Remember **DORA**:
+
+1. **D**iscover: my laptop shouts "Any DHCP server out there?"
+2. **O**ffer: my phone says "You can have 10.33.128.30."
+3. **R**equest: my laptop says "I'll take it."
+4. **A**CK: my phone says "Confirmed. Your gateway and DNS are 10.33.128.86."
+
+- **Dynamic IP:** handed out by DHCP for a set time (a **lease**). Mine lasted about 4.5 hours. It can change next time.
+- **Static IP:** typed in by hand. Good for servers and printers that must stay at one address.
+
+---
+
+## 6. DNS: from name to IP
+
+DNS is the internet's phone book: `google.com` → `142.251.140.238`.
+
+**Scenario: who gets asked, in order**
+1. **Hosts file** on my laptop (checked first, before any DNS).
+2. My laptop's **DNS cache**: "Did I look this up recently?"
+3. The **recursive server** (my phone passes the question to my carrier's one). It does the searching for me.
+4. It asks a **root server**: "Who handles .com?"
+5. It asks the **.com TLD server**: "Who handles google.com?"
+6. It asks Google's **authoritative server**: "What's the IP?" → gets the real answer.
+7. The answer comes back to me and is **cached** for its TTL.
+
+| Server | Its one line |
+|---|---|
+| Recursive | "I'll find it for you" |
+| Root | "Ask the .com people" |
+| TLD | "Ask google.com's own server" |
+| Authoritative | "Here's the real answer" |
+
+**Reading a name right to left:** `admin.tryhackme.com`
+- `.com` = top-level domain (TLD). Can be general like `.com`, `.org` or a country like `.gh`, `.uk`.
+- `tryhackme` = the name you buy.
+- `admin` = a subdomain the owner makes for free.
+- Rules: up to 63 characters per part, 253 in total, only `a-z`, `0-9` and `-`, and no `-` at the start or end.
 
 **Record types**
 
-| Record | Purpose |
-|---|---|
-| A | Name → IPv4 |
-| AAAA | Name → IPv6 |
-| CNAME | Name → another name (alias) |
-| MX | Mail servers (lowest priority number is tried first) |
-| NS | Which nameservers are in charge |
-| TXT | Free text, used for verification and email security |
-| PTR | IP → name (reverse lookup) |
+| Record | Answers | Example from my labs |
+|---|---|---|
+| A | Name → IPv4 | `google.com` → `142.251.140.238` |
+| AAAA | Name → IPv6 | `google.com` → `2a00:1450:4003:804::200e` |
+| CNAME | Name → another name (an alias) | `login.live.com` went through 4 of these |
+| MX | Which server takes this domain's email. Lowest number is tried first | `gmail.com` → `gmail-smtp-in.l.google.com` |
+| NS | Which servers are in charge of the domain | |
+| TXT | Free text, used for checks and email security | |
+| PTR | IP → name (backwards lookup) | My phone had none, so nslookup showed `UnKnown` |
 
-**DNS TTL:** how many seconds a cached answer is kept. (Not the same as packet TTL.)
-
-**"Non-authoritative answer"** = the answer came from a cache or middleman, not from the domain's own nameserver. It doesn't mean the answer is wrong.
-
-**DNS spoofing:** tricking DNS (or the hosts file) so a real domain points to an attacker's IP.
+- **DNS TTL** = how many **seconds** an answer is kept in cache. (Different from packet TTL below.)
+- **"Non-authoritative answer"** = it came from a cache or a middleman, not from the domain's own server. It's still a correct answer.
+- **DNS spoofing** = tricking DNS (or the hosts file) so a real name points to an attacker's IP.
 
 ---
 
-## 7. Packets, Routers, TTL
+## 7. Packets, routers and TTL
 
-- **Packet:** header (from, to, number, TTL) + payload (the data).
-- **Why packets?** A lost piece is cheap to resend, and many users share the same cables.
-- **Router:** reads the destination IP and forwards the packet one step closer.
-- **Hop:** one router on the path. Hop 1 is your own gateway.
-- **Packet TTL:** starts at 64 or 128. Each router subtracts 1. At 0 the packet is dropped, so lost packets can't loop forever.
-- **tracert** sends packets with TTL 1, 2, 3... so each router reports back and shows the path.
+- A **packet** = a **header** (from, to, TTL, which piece it is) + a **payload** (the actual data).
+- Why packets? If one piece is lost, only that piece is resent, and many people can share the same cables.
+- A **router** reads the "to" address and passes the packet one step closer. Each step is a **hop**. Hop 1 is my own gateway.
+
+**Scenario: why packets can't loop forever**
+1. My laptop sends a packet with **TTL 128** (Windows starts at 128, Linux and Android at 64).
+2. Router 1 takes 1 off → 127. Router 2 → 126. And so on.
+3. If it ever reaches **0**, the router throws the packet away and sends back a "time exceeded" message.
+4. So a packet stuck going round in circles dies instead of clogging the internet.
+
+**How tracert uses this:** it sends a packet with TTL 1 (dies at router 1, which replies), then TTL 2 (dies at router 2), then 3... Every router that replies shows up as one line. That's the path.
 
 ---
 
@@ -137,228 +163,215 @@ DNS is the internet's phone book: `google.com` becomes an IP address.
 
 | | TCP | UDP |
 |---|---|---|
-| Promise | Everything arrives, in order, lost data resent | No guarantee |
-| Start | Handshake | None |
+| Promise | Everything arrives, in order. Lost pieces are resent | No promise |
+| Starts with | A handshake (SYN → SYN-ACK → ACK) | Nothing, just sends |
 | Speed | Slower | Faster |
-| Use for | Web, email, downloads, payments | Calls, video, gaming, streaming, DNS |
-| Analogy | Registered parcel | Shouting across the road |
+| Used for | Websites, email, downloads, payments, Netflix-style video | Live calls, online games, DNS questions |
+| Picture it as | A registered parcel with a signature | Shouting across the road |
 
-**Rule:** every byte must arrive → TCP. Speed matters more than a lost bit → UDP.
-
----
-
-## 9. Network Health and Attacks
-
-- **Ping** uses ICMP echo request/reply to test reachability and measure time.
-- **Packet loss:** packets that never arrive. 3 lost out of 20 = 15%.
-- **Latency:** the delay in ms.
-- **Good network:** 0% loss, small gap between min and max. **Weak network:** loss and big swings (e.g. 60 ms to 900 ms).
-- **DDoS:** many systems flood a server so real users can't get in. Attacks **availability**.
+**Rule:** every byte must arrive → TCP. Speed matters more than a missing bit → UDP.
 
 ---
 
-## 10. Commands Cheat Sheet (Windows)
+## 9. Network health and attacks
 
-| Command | What it does |
+- **ping** sends an ICMP "echo request" and waits for an "echo reply". It shows if a device answers, and how long the round trip took.
+- **Packet loss** = packets that never come back. 3 lost out of 20 = 3 ÷ 20 = **15%**.
+- **Good network:** 0% loss, and the fastest and slowest replies are close together.
+- **Weak network:** some loss and big swings (like 60 ms one moment, 900 ms the next).
+- **DDoS:** many machines flood one server so real users can't get in. It attacks **Availability**.
+
+---
+
+## 10. Windows commands
+
+| Command | What it shows |
 |---|---|
-| `ipconfig` | Your IP, mask, gateway |
-| `ipconfig /all` | Adds MAC, DHCP and DNS details |
-| `ipconfig /displaydns` | Shows the DNS cache |
-| `ipconfig /flushdns` | Clears the DNS cache |
-| `ping 8.8.8.8` / `ping -n 20 8.8.8.8` | Test reachability / send 20 pings |
-| `tracert -d 8.8.8.8` | Show the route (`-d` = no name lookups) |
+| `ipconfig` | My IP, mask and gateway |
+| `ipconfig /all` | Adds MAC, DHCP server, lease times and DNS |
+| `ipconfig /displaydns` | The DNS cache |
+| `ipconfig /flushdns` | Empties the DNS cache |
+| `ping 8.8.8.8` | Does it answer, and how fast? |
+| `ping -n 20 8.8.8.8` | Same, but 20 times, to measure loss |
+| `tracert -d 8.8.8.8` | The path, hop by hop (`-d` = show numbers, skip name lookups) |
 | `nslookup google.com` | DNS lookup |
-| `nslookup -type=MX gmail.com` | Look up a specific record type |
-| `arp -a` | Show the ARP cache |
-| `Get-Content C:\Windows\System32\drivers\etc\hosts` | View the hosts file (PowerShell, view only) |
+| `nslookup -type=MX gmail.com` | Look up one record type |
+| `arp -a` | The ARP cache |
+| `Get-Content C:\Windows\System32\drivers\etc\hosts` | Shows the hosts file (PowerShell, read only) |
+
+`8.8.8.8` is Google's public DNS server. It's used for tests because it's always up.
 
 ---
 
-# How It All Fits Together: One Simple Scenario
+# The big story: I open google.com on my laptop
 
-**Story:** I open `google.com` on my laptop, which is connected to my phone's hotspot.
+My laptop is on my phone's hotspot.
 
-**The cast**
-
-| Who | Address | Role |
+| Who | Address | Job |
 |---|---|---|
-| My laptop | IP `10.33.128.30`, MAC `4C-EB-...` | The one asking |
-| My phone | `10.33.128.86`, MAC `62-03-...` | DHCP server, gateway, DNS forwarder, NAT |
-| Carrier's DNS server | (not seen) | Recursive DNS server |
-| Routers | many | Pass packets along, hop by hop |
-| Google's server | `142.251.x.x` | Has the website |
-
-**The steps, in order**
+| My laptop | `10.33.128.30`, MAC `4C-EB-BD-13-28-EF` | Asks for the page |
+| My phone | `10.33.128.86`, MAC `62-03-03-55-b0-00` | DHCP server, gateway, DNS forwarder, NAT |
+| My carrier's DNS server | not visible to me | Recursive DNS |
+| Routers | many | Pass packets along |
+| Google's server | `142.251.140.238` | Has the page |
 
 ```
-STEP 0  DHCP     Laptop joins the hotspot.
-                 Laptop: "Anyone give me an address?"  (Discover)
-                 Phone:  "Take 10.33.128.30"           (Offer)
-                 Laptop: "OK"  Phone: "Confirmed"      (Request, ACK)
-                 Now the laptop knows: my IP, my gateway (.86), my DNS (.86).
+STEP 1  DHCP     I join the hotspot.
+                 Laptop: "Any DHCP server?"        (Discover)
+                 Phone:  "Take 10.33.128.30"       (Offer)
+                 Laptop: "I'll take it"            (Request)
+                 Phone:  "Confirmed. Gateway and
+                          DNS are both .86"        (ACK)
 
-STEP 1  DNS      "What is google.com's IP?"
-                 Laptop cache? No → ask phone → phone asks carrier's
-                 recursive server → (Root → TLD → Authoritative if needed)
-                 Answer: 142.251.x.x. Cached for its TTL.
-                 (Sent over UDP: small and fast.)
+STEP 2  ARP      To ask DNS anything, I must send to .86 first.
+                 Mask check: .86 is on MY network, so deliver it directly.
+                 But I need its MAC.
+                 Laptop (to everyone): "Who has 10.33.128.86?"
+                 Phone: "Me, 62-03-03-55-b0-00"  → saved in ARP cache.
 
-STEP 2  Subnet   Is 142.251.x.x on my network (10.33.128.x)?
-                 The subnet mask says NO → send it to the Default Gateway.
+STEP 3  DNS      Hosts file? Nothing. Cache? Nothing.
+                 Laptop → phone: "What is google.com's IP?"
+                 Phone → carrier's recursive server
+                       → root → .com TLD → Google's own server
+                 Answer: 142.251.140.238. Cached for its TTL.
+                 (Sent over UDP: one small question, one small answer.)
 
-STEP 3  ARP      I need the gateway's MAC, not just its IP.
-                 Laptop (broadcast): "Who has 10.33.128.86?"
-                 Phone: "Me, MAC 62-03-03-55-b0-00"  → saved in ARP cache.
+STEP 4  Mask     Is 142.251.140.238 on 10.33.128.x? NO.
+                 → send it to the gateway (.86).
+                 Its MAC is already in my ARP cache from Step 2.
 
-STEP 4  Packets  The request is cut into packets:
-                 header (from .30, to 142.251.x.x, TTL 128) + payload.
-                 Web pages use TCP, so a handshake happens first and
-                 lost packets get resent.
-                 Each packet is delivered to the phone's MAC.
+STEP 5  TCP      Websites need every byte, so TCP.
+                 Handshake first: SYN → SYN-ACK → ACK.
 
-STEP 5  NAT      Phone swaps my private IP (.30) for its public IP,
-                 remembers who asked, and forwards to the carrier.
+STEP 6  Packets  The request is cut into packets.
+                 Header: from .30, to 142.251.140.238, TTL 128.
+                 Each one is handed to the phone's MAC.
 
-STEP 6  Hops     Routers pass the packet along. Each takes 1 off the TTL.
-                 (tracert shows these hops. ping shows how long it took.)
+STEP 7  NAT      Phone swaps my private .30 for its public IP,
+                 notes "this one is for .30", and sends it to the carrier.
 
-STEP 7  Reply    Google answers. The packets return the same way.
-                 NAT sends them back to .30. The laptop puts the
-                 packets in order and the page appears.
+STEP 8  Hops     Router after router passes it on, each taking 1 off the TTL.
+                 (tracert shows these hops. ping shows the time.)
+
+STEP 9  Reply    Google answers. The reply may take a different road back.
+                 The phone's NAT list sends it to .30.
+                 My laptop puts the packets back in order.
+                 The page appears.
 ```
 
-**How the parts connect (one line each)**
-
-| Part | Answers the question | Connects to |
-|---|---|---|
-| DHCP | "What's my IP and who is my gateway?" | Gives the laptop its IP, gateway and DNS |
-| DNS | "What's the IP of this name?" | Gives the IP that routing needs |
-| Subnet mask | "Is it on my network or not?" | Decides whether to go direct or via the gateway |
-| ARP | "What's the MAC for this IP?" | Needed to deliver to the gateway on the local network |
-| Packets and TCP/UDP | "How is the data sent?" | Carry the data once the address is known |
-| NAT | "How does a private IP use the internet?" | Done by the gateway before packets leave |
-| Routers, hops, TTL | "How does it cross the internet?" | Move packets towards the destination |
-| ping, tracert | "Is it working and how far is it?" | Measure the journey above |
-
-**One-line memory chain:**
-**DHCP** gives me an address → **DNS** finds the destination IP → **subnet mask** says "go via gateway" → **ARP** finds the gateway's MAC → **packets** carry the data → **NAT** hides my private IP → **routers** hop it across → the reply comes back the same way.
-
-**Where an attacker could interfere (ties to your labs):**
-- **Hosts file / DNS spoofing:** lie at Step 1 so I go to a fake IP.
-- **ARP spoofing:** lie at Step 3 so my traffic goes through the attacker first.
-- **DDoS:** flood the destination so real packets can't get through (Step 6 to 7).
+**Where an attacker could get in:**
+- **Hosts file or DNS spoofing** at Step 3: I get sent to a fake IP.
+- **ARP spoofing** at Step 2: the attacker says "I'm .86", so my traffic goes through them first.
+- **DDoS** at Steps 8 to 9: the server is flooded, so my packets can't get through.
 
 ---
 
-# My Hands-On Labs
+# My lab results
 
-> **Note:** I used my phone's hotspot. A hotspot can give a different address range each time it's turned on, so the IPs differ between days. Write the date and session next to each result.
+All on my phone's hotspot. The hotspot can give a different range each time it's turned on, so the numbers differ between days.
 
-## Lab: nslookup
+## nslookup
 
-- `nslookup google.com` → IPv4 `142.251.140.238`, IPv6 `2a00:1450:4003:804::200e`
-- `nslookup -type=MX gmail.com` → `gmail-smtp-in.l.google.com` (the mail server for Gmail)
-- The "Server" line showed my phone's address as `UnKnown`. That only means there is no PTR (reverse) record for it. The phone forwards my question to the real recursive server, which is why the answer was **non-authoritative**.
+| Lookup | Result |
+|---|---|
+| `google.com` IPv4 (A) | `142.251.140.238` |
+| `google.com` IPv6 (AAAA) | `2a00:1450:4003:804::200e` |
+| `gmail.com` mail server (MX) | `gmail-smtp-in.l.google.com` |
+| DNS server shown | `UnKnown`, because my phone has no PTR record. The answer was non-authoritative because my phone passed the question on |
 
-## Lab: DNS cache (`ipconfig /displaydns`)
+## DNS cache (`ipconfig /displaydns`)
 
-- The cache holds names I never typed (Windows Update, Google certificate checks) because background apps do lookups too.
-- `login.live.com` showed a chain of **4 CNAMEs** before reaching the A records (big companies use this to steer traffic).
-- Browsers keep their own cache, so a site visited in the browser didn't appear. After `ping tryhackme.com` it did (type 1 = A record).
-- TTL counts down. `ipconfig /flushdns` empties the cache.
+- It held names I never typed (Windows Update, Google certificate checks), because background apps do lookups too.
+- `login.live.com` went through **4 CNAMEs** before the A record. Big companies do this to steer traffic.
+- A site I opened in the browser wasn't there, because the browser keeps its own cache. After `ping tryhackme.com` it showed up as type 1 (an A record).
+- The TTL counted down each time I looked. `ipconfig /flushdns` emptied it.
 
-## Lab: hosts file
+## Hosts file
 
-- Command: `Get-Content C:\Windows\System32\drivers\etc\hosts`
-- Lines that do **not** start with `#`: **[fill in your number, usually 0]**
-- **Why malware would add `6.6.6.6 mtn.com.gh`:** the hosts file is checked **before** DNS. That line forces my computer to send `mtn.com.gh` to the attacker's server, where a fake MTN page can steal logins. It can also be used to block antivirus update sites.
+- Lines not starting with `#`: not recorded.
+- **Why malware would add `6.6.6.6 mtn.com.gh`:**
+  1. I type `mtn.com.gh`.
+  2. My laptop checks the hosts file **before** DNS and finds `6.6.6.6`.
+  3. It goes straight to the attacker's server, which shows a fake MTN page.
+  4. I type my login, and the attacker has it.
+  Malware also uses this trick to block antivirus update sites.
 
-## Lab: tracert
+## tracert to 8.8.8.8
 
-- `tracert -d 8.8.8.8` → **14 hops**. Hops 2 and 7 timed out, but the trace still completed (some routers don't answer probes).
-- Hops 1 to 6 were private `10.x.x.x` carrier addresses. Public addresses started around hop 8.
-- **To finish:** in one session, run `ipconfig` and `tracert -d 8.8.8.8` together and check that hop 1 equals the Default Gateway.
+- **14 hops** in total. Hops 2 and 7 showed `* * *` (those routers don't reply to tracert), but the trace still finished.
+- Hops 1 to 6 were private `10.x.x.x` addresses (my phone first, then my carrier's own network). Public addresses started around hop 8.
 
-## Lab: near vs far
+## Near vs far
 
 | Destination | Hops | Last hop time |
 |---|---|---|
-| 8.8.8.8 (Google) | 14 | about 55 ms |
-| wikipedia.org | 20 | about 270 to 305 ms |
+| `8.8.8.8` (Google DNS) | 14 | about 55 ms |
+| `wikipedia.org` | 20 | about 270 to 305 ms |
 
-Wikipedia is further away. **Time is the better evidence** because it shows the real delay, while hop count only shows routers crossed. Google likely has servers nearer to Ghana.
+Wikipedia is further away. **Time is the better proof**, because it shows the real delay, while hop count only shows how many routers were crossed. Google probably has servers closer to Ghana.
 
-## Lab: packet loss
+## Packet loss (`ping -n 20 8.8.8.8`)
 
-`ping -n 20 8.8.8.8` → Lost = 0 (**0% loss**), Min 46 ms, Max 77 ms, Avg 57 ms. Stable, good network. Reply TTL was 115, which suggests a start of 128 and about 13 routers on the way back (my inference).
+| Sent | Lost | Loss | Min | Max | Average |
+|---|---|---|---|---|---|
+| 20 | 0 | 0% | 46 ms | 77 ms | 57 ms |
 
-## Day 5 Lab: `ipconfig /all` (Wi-Fi adapter)
+Stable network. The replies came back with TTL 115. If they started at 128, that's 128 − 115 = about **13 routers** on the way back (my guess, since I can't see the starting TTL).
 
-| Setting | Value | About |
+## `ipconfig /all` (Wi-Fi adapter)
+
+| Setting | Value | Whose |
 |---|---|---|
-| Physical Address (MAC) | 4C-EB-BD-13-28-EF | My laptop's Wi-Fi card |
-| IPv4 Address | 10.33.128.30 | My laptop |
-| Subnet Mask | 255.255.255.0 | Network is 10.33.128.x |
+| Physical Address (MAC) | `4C-EB-BD-13-28-EF` | My laptop |
+| IPv4 Address | `10.33.128.30` | My laptop |
+| Subnet Mask | `255.255.255.0` | Network is `10.33.128.x` |
 | DHCP Enabled | Yes | |
-| DHCP Server | 10.33.128.86 | My phone |
-| Lease Obtained | Sunday, November 15, 2026 12:33:58 PM | |
-| Lease Expires | Sunday, November 15, 2026 5:00:55 PM | |
-| Default Gateway | 10.33.128.86 | My phone |
-| DNS Servers | 10.33.128.86 | My phone (forwards to the real DNS) |
+| DHCP Server | `10.33.128.86` | My phone |
+| Lease Obtained | Sun 15 Nov 2026, 12:33:58 PM | |
+| Lease Expires | Sun 15 Nov 2026, 5:00:55 PM | |
+| Default Gateway | `10.33.128.86` | My phone |
+| DNS Servers | `10.33.128.86` | My phone (passes questions on) |
 
-**Trick to read it:** lines about *me* (IP, MAC, mask, lease) are the laptop. Lines about *who gave me this / where I send things* (gateway, DHCP server, DNS) are the phone. The laptop is `.30` and the phone is `.86`: two devices on the same network.
+**Trick to read it:** lines about **me** (IP, MAC, mask, lease) are the laptop. Lines about **who gave me this or where I send things** (gateway, DHCP server, DNS) are the phone.
 
-(Earlier session: IP `10.187.149.32`, gateway `10.187.149.25`. Different day, different hotspot range.)
+Earlier session: IP `10.187.149.32`, gateway `10.187.149.25`. Different day, different range.
 
-## Day 5 Lab: `arp -a`
+## `arp -a`
 
-Interface `10.33.128.30` (my laptop's Wi-Fi card):
-- Default Gateway `10.33.128.86` Physical Address: **62-03-03-55-b0-00** (my phone)
-- Dynamic entries: **1**
-- The `static` rows are not devices: `10.33.128.255` and `255.255.255.255` are broadcast, `224.0.0.x` are multicast.
-- The `192.168.56.1` block is a virtual adapter. Ignored.
+On interface `10.33.128.30` (my Wi-Fi card):
+- `10.33.128.86` → `62-03-03-55-b0-00` (dynamic) = my phone. **1** dynamic entry.
+- The static rows aren't devices: `10.33.128.255` and `255.255.255.255` are broadcast, `224.0.0.x` are multicast.
+- The `192.168.56.1` block is a virtual adapter (most likely VirtualBox, which uses this range). Ignored.
 
-## Day 5 Lab: hex by hand
+## Hex by hand
 
 Each hex digit = 4 bits. A=10, B=11, C=12, D=13, E=14, F=15.
+To turn 2 hex digits into a number: **first digit × 16 + second digit**.
 
 | Hex | Binary | Decimal |
 |---|---|---|
-| (a) 3C | 0011 1100 | 3×16 + 12 = **60** |
-| (b) FF | 1111 1111 | 15×16 + 15 = **255** |
-| (c) 0A | 0000 1010 | 0×16 + 10 = **10** |
-| My MAC's first pair, 4C | 0100 1100 | 4×16 + 12 = **76** |
+| `3C` | `0011 1100` | 3×16 + 12 = **60** |
+| `FF` | `1111 1111` | 15×16 + 15 = **255** |
+| `0A` | `0000 1010` | 0×16 + 10 = **10** |
+| `4C` (first part of my MAC) | `0100 1100` | 4×16 + 12 = **76** |
 
-## Day 5 Lab: map my network
+## My network map
 
 - **Network:** my phone's hotspot.
-- **Router:** my phone. It is the DHCP server, default gateway and DNS forwarder (`10.33.128.86`).
-- **Devices:** my laptop (`10.33.128.30`) plus anything else connected.
-- **Topology:** **star.** Every device connects to one central point (the phone), which connects out to the carrier and the internet.
-
-## Day 5 Lab: push to git
-
-```
-git status
-git add .
-git commit -m "Week 2 Day 5 notes"
-git push
-```
-
-Check `git status` first so only your notes are staged.
+- **Router:** my phone, `10.33.128.86`. It's also the DHCP server and passes on DNS.
+- **Devices:** my laptop `10.33.128.30`, plus anything else connected.
+- **Shape:** **star.** Every device connects to one middle point (the phone), which connects out to the carrier and the internet.
 
 ---
 
-# Quick Revision
+# Quick revision
 
-1. **IP vs MAC:** IP finds a device across networks; MAC delivers on the local network.
-2. **ARP:** IP → MAC (local only).
-3. **DHCP:** automatic IPs. Remember **DORA**.
-4. **DNS:** name → IP. Cache → Recursive → Root → TLD → Authoritative.
-5. **Subnet mask:** splits network from host.
+1. **IP vs MAC:** IP finds a device across networks. MAC delivers it on the local network.
+2. **ARP:** IP → MAC, local only. Believes any answer, so it can be spoofed.
+3. **DHCP:** gives out addresses. **DORA**.
+4. **DNS:** name → IP. Hosts file → cache → recursive → root → TLD → authoritative.
+5. **Subnet mask:** "same network? deliver direct. Different? send to the gateway."
 6. **NAT:** many private devices share one public IP.
-7. **TTL:** packet TTL = hops left. DNS TTL = seconds cached.
-8. **TCP:** reliable. **UDP:** fast.
-9. **ping** tests reachability, **tracert** shows the route.
-
-Networking is about how devices identify each other, find their destinations, and make sure data arrives in the right place.
+7. **TTL:** packet TTL = hops left. DNS TTL = seconds kept in cache.
+8. **TCP** = reliable, with a handshake. **UDP** = fast, no promise.
+9. **ping** = does it answer and how fast. **tracert** = which road it takes.

@@ -1,63 +1,144 @@
+# Week 1: What security is, and how a computer starts
 
-Day1:
-Offensive Security means taking on the role of am attacker in order to identify vulnerabilities 
+**Memory chain for the week:**
+think like an attacker → red vs blue → my laptop's startup settings → CIA → client and server → URL → cookie → single point of failure
 
-One weakness that is quite common is leaving hidden pages accessible
-Dirtbuster: A tool that is used to find hidden pages
-USE: dirt https://-----
+---
 
-DAy2:
-Red team refers to a team of cybersecurity experts whose main specialty is to test for vulnerabilities and weakness by taking on the role of an attacker with legal permission to the system whilst Blue team conduct investigations, monitor systems incase of a breach and conduct incidence response during an attack
+## Day 1: Offensive security
 
-Day3:
-Penetration Tester
-AppSec
+**Offensive security** = playing the attacker, **with permission**, to find weak spots before a real attacker does.
 
-Day4:
-BIOS Mode-UEFI
-Secure Boot State:OFf
-BIOS version/DAte : AMI F.42 !!/15/2019
-Enabling Secure Boot is good because it acts as a digital bouncer for your computer, ensuring that only trusted, digitally signed software can run the moment you press the power button
+A very common weak spot: **hidden pages** left open (like `/admin` or `/backup`). No link points to them, but they are still there.
 
-laptop stays on power is out whilst a desktop goes off immediately...the CIA letter is therefore A
-The CIA Triad Breakdown
-Core Principle	What It Means	Impact of a Power Outage
+**Scenario: finding a hidden page**
+1. A website only shows its home page.
+2. I run `dirb http://target-site` (only on a site I'm allowed to test).
+3. dirb tries a long list of common page names, one after another: `/admin`, `/login`, `/backup`...
+4. When the site answers **200** (OK) for `/admin`, that page exists, even though nothing links to it.
+5. The fix for the owner: delete the page, or put it behind a login.
 
-Confidentiality	Keeping data secret and private.	Unaffected. A blackout doesn't expose your files to hackers.
-Integrity	Keeping data accurate and untampered.	Secondary Risk. Sudden shutdowns can corrupt active files, compromising data integrity.
-Availability	Ensuring systems and data are accessible when needed.	Primary Failure (for the desktop). If the system has no power, the data and services are completely unavailable.
+| Tool | What it is |
+|---|---|
+| `dirb` | Finds hidden pages, typed in the terminal |
+| DirBuster | Same idea, but a program with windows and buttons |
+| gobuster | A faster terminal version |
 
+---
 
-Day5:
-What is a client and what is a server? Give one example from your phone.
-A client is a device or software that initiates communication or requests services from a server whilst a server is a high performance system that manages incoming requests from clients processes them and hands back the requested resources to the clients
+## Day 2: Red team vs Blue team
 
+| | Red team | Blue team |
+|---|---|---|
+| Job | Attacks (with legal permission) to find weak spots | Defends: watches systems, spots attacks, responds |
+| Picture it as | The burglar the owner hired to test the locks | The security guard in the CCTV room |
 
-What happens between pressing the power button and seeing the login screen? Where does Secure Boot fit in?
-1.Electricity from the power supply hits the motherboard and cpu
-2.The CPU initializes and executes the UEFI firmware
-3.The UEFI checks and verifies if all critical hardware are present and functioning
-4.The UEFI looks at your storage drive to find the OS Bootloader
-5.With Secure Boot enabled the bootloader does not just run the bootloader it inspects the bootloader's digital signature
-5.it compares the signature against a database of trusted keys embedded unto the motherboard and once it is approved the bootloader loads the OS kernel
-6.The approved bootloader moves the OS Kernel into RAM.
-7. The kernel takes control and loads essential device drivers.
-8. Background security programs and system processes spin up.
-9.The graphics engine turns on and displays the login screen
+**Scenario: one test, both teams**
+1. Red team sends staff a fake login email.
+2. One person types their password into the fake page.
+3. Red team logs in with it at 2 AM.
+4. Blue team sees a login at a strange hour from a strange place.
+5. Blue team locks the account and works out what happened (**incident response**).
+6. Both teams write it up, so the company trains staff and turns on extra login checks.
 
-8.
-Take apart https://en.wikipedia.org/wiki/Ghana: which part is the scheme, the host and the path? Which port does HTTPS use?
-Scheme -https
-Host-en.wikipedia.org
-Path-/wiki/Ghana
-Port-443
+---
 
-9.
-What is a cookie, and why would an attacker want to steal yours?
-A cookie is a digital ID badge that a website slips into your browser after you log in as a form of identification. An attacker may wat it as it allows them to impersonate you
+## Day 3: Jobs I looked at
 
-10.
-What is a single point of failure? Give an example near you and how a spare would fix it.
-It is a single part of a system in which when it breaks it causes the entire system to fail.
-Akosombo Dam 
-A single point of failure is fixed by adding redundancy(a spare) so in case of failure theres always a second option
+- **Penetration tester:** paid to break in legally, then report how they did it and how to fix it.
+- **AppSec (application security):** makes sure apps and websites are built without holes, for example checking a login page before it goes live.
+
+---
+
+## Day 4: My laptop's startup settings
+
+| Setting | My laptop |
+|---|---|
+| BIOS mode | UEFI |
+| Secure Boot | Off |
+| BIOS version | AMI F.42 (2019) |
+
+**Secure Boot = a bouncer at the door during startup.**
+It checks the ID card (digital signature) of the very first programs that run: the bootloader and early drivers. A program with no valid ID, or one that was changed, is not let in.
+
+- Mine is **Off**, so a tampered bootloader (a "bootkit") could run before Windows and the antivirus even wake up.
+- If I turn it on, I should test that my Kali USB still boots.
+
+### CIA triad
+
+| Letter | Means | Ask yourself |
+|---|---|---|
+| **C**onfidentiality | Only the right people can see it | Who can see it? |
+| **I**ntegrity | It hasn't been changed or broken | Is it still correct? |
+| **A**vailability | I can get to it when I need it | Can I use it right now? |
+
+**Scenario: the lights go off (dumsor)**
+1. A desktop with no UPS switches off at once. → I can't use it: **Availability** lost.
+2. A Word file was saving at that second, and it gets corrupted. → **Integrity** hurt.
+3. Nobody can read my files because the power went off. → **Confidentiality** is fine.
+4. My laptop keeps running on its battery. The battery is a spare, so **Availability** is kept.
+
+Answer for the power cut question: **A**.
+
+---
+
+## Day 5: Client and server
+
+- **Client** = the one that asks.
+- **Server** = the one that answers.
+- Any program or device can be a server. It doesn't have to be a big, powerful machine.
+
+**Scenario on my phone: sending "hi" on WhatsApp**
+1. The WhatsApp app on my phone (**client**) sends "hi" to WhatsApp's computers (**server**).
+2. The server keeps it and passes it on.
+3. My friend's WhatsApp app (another **client**) picks it up.
+4. The server tells my app it was delivered, and the grey ticks appear.
+
+### From the power button to the login screen
+
+1. Power reaches the motherboard, and the CPU wakes up.
+2. The CPU runs the **UEFI firmware** (kept on a chip on the motherboard).
+3. UEFI checks the hardware is there and working (RAM, CPU, keyboard). This check is called **POST**.
+4. UEFI looks on the drive for the **bootloader** (on Windows: Windows Boot Manager).
+5. **Secure Boot happens here:** UEFI checks the bootloader's signature against the list of trusted keys kept in the firmware. Match → it runs. No match → startup stops.
+6. The bootloader loads the Windows **kernel** into RAM.
+7. The kernel starts the **drivers** (the programs that talk to hardware).
+8. Background **services** start, including the antivirus.
+9. The **login screen** appears.
+
+**Memory:** power → firmware → check hardware → find bootloader → check its ID → kernel → drivers → services → login.
+
+### Taking a URL apart
+
+`https://en.wikipedia.org/wiki/Ghana`
+
+| Part | Value | Means |
+|---|---|---|
+| Scheme | `https` | How to talk: the secure way |
+| Host | `en.wikipedia.org` | Which computer |
+| Path | `/wiki/Ghana` | Which page on that computer |
+| Port | `443` (not shown) | Which door. https uses 443, plain http uses 80 |
+
+### Cookies
+
+A **cookie** is a small note a website saves in my browser so it remembers me.
+After I log in, I get a **session cookie**. It works like an event wristband: show it, and you get in without showing your ticket again.
+
+**Scenario: a stolen cookie**
+1. I log in to a site. It gives my browser a session cookie.
+2. Every page I open sends that cookie back, so I stay logged in.
+3. An attacker steals the cookie (for example with malware, or by reading traffic on a site that uses plain http).
+4. The attacker puts my cookie in their own browser.
+5. The site thinks the attacker is me. **No password needed.**
+
+Protect it: log out on shared computers, stick to https sites, and don't install random browser extensions.
+
+### Single point of failure
+
+**Single point of failure** = one part that, if it breaks, stops everything.
+**The fix** = redundancy: keep a spare.
+
+| Single point of failure | What breaks | The spare |
+|---|---|---|
+| My phone hotspot is my only internet | No hotspot, no internet | A second SIM on another network |
+| Akosombo Dam supplies a big share of Ghana's power | Problem at the dam, power cuts | Other plants (Kpong, Bui, thermal plants) keep supply going |
