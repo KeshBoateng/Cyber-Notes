@@ -3,7 +3,7 @@
 **Memory chain for the week:**
 **DHCP** gives me an address → **ARP** finds my gateway's MAC → **DNS** turns a name into an IP → **subnet mask** says "not local, use the gateway" → **TCP** opens the connection → **packets** carry the data → **NAT** swaps my private IP → **routers** hop it across → the reply comes back
 
-The big story at the bottom of this file shows all of it happening in order, with my own numbers.
+Don't worry if that line makes no sense yet. Each part is explained below, and the big story near the bottom shows all of it happening in order, with my own numbers.
 
 ---
 
@@ -14,7 +14,7 @@ The big story at the bottom of this file shows all of it happening in order, wit
 | Network | Devices joined so they can share data | Houses joined by roads |
 | Bit / Byte | A bit is 0 or 1. A byte is 8 bits | |
 | Bandwidth | How much data can flow at once | How wide the pipe is |
-| Latency | How long data takes to arrive (in ms). Ping shows the **round trip**: there and back | How long the pipe is |
+| Latency | How long data takes to arrive, in ms (milliseconds: 1000 ms = 1 second). Ping shows the **round trip**: there and back | How long the pipe is |
 | Protocol | A set of rules for how devices talk (TCP, UDP, HTTP, DNS, DHCP, ARP) | The language both sides agree to speak |
 | Packet | A small piece of data. Big things are cut into packets and rebuilt at the other end | One page of a letter sent in separate envelopes |
 
@@ -24,16 +24,16 @@ The big story at the bottom of this file shows all of it happening in order, wit
 
 | | IP address | MAC address |
 |---|---|---|
-| What it is | A logical address, given by the network | The ID burned into a network card |
+| What it is | An address the network gives you | The ID built into the network card (the Wi-Fi part inside the laptop) |
 | Used for | Finding a device across networks | Delivering on the **local** network only |
 | Changes? | Yes, new network = new IP | Usually no, but phones and Windows can use a random one per Wi-Fi |
 | Mine | `10.33.128.30` | `4C-EB-BD-13-28-EF` |
 | Picture it as | The house address on a letter | The name of the person inside the house |
 
-**Why each IPv4 number stops at 255:** each of the four numbers is 8 bits. The biggest 8-bit number is `11111111` = 128+64+32+16+8+4+2+1 = **255**. So `192.168.1.256` is impossible.
+**Why each IPv4 number stops at 255:** each of the four numbers is 8 bits. In binary, each position is worth double the one to its right: 1, 2, 4, 8, 16, 32, 64, 128. The biggest 8-bit number is all ones, `11111111` = 128+64+32+16+8+4+2+1 = **255**. So `192.168.1.256` is impossible.
 
 - **IPv4:** 32 bits, four numbers from 0 to 255, like `192.168.1.100`.
-- **IPv6:** 128 bits, written in hex, like `2a00:1450:4003:804::200e`. Far more addresses.
+- **IPv6:** 128 bits, written in hex (numbers that use 0-9 and A-F, see "Hex by hand" near the bottom), like `2a00:1450:4003:804::200e`. Far more addresses.
 
 **Private vs public**
 
@@ -43,7 +43,15 @@ The big story at the bottom of this file shows all of it happening in order, wit
 | `172.16.0.0` to `172.31.255.255` | Identifies my whole network on the internet |
 | `192.168.0.0` to `192.168.255.255` | |
 
+ISP = Internet Service Provider, the company that gives you internet (for me, my mobile network).
+
 **NAT:** my router swaps my private IP for its one public IP when I go online, and keeps a list of who asked for what, so replies come back to the right device. That's how many devices share one public IP.
+
+**Scenario: NAT on my hotspot** (`41.0.0.5` is a made-up public IP, just for the example)
+1. My laptop `10.33.128.30` asks Google for a page.
+2. My phone crosses out `10.33.128.30` and writes its own public IP, `41.0.0.5`, then writes in its list: "this one belongs to .30".
+3. Google only ever sees `41.0.0.5`, so it replies to `41.0.0.5`.
+4. My phone checks its list, sees "belongs to .30", and hands the reply to my laptop.
 
 ---
 
@@ -51,7 +59,7 @@ The big story at the bottom of this file shows all of it happening in order, wit
 
 The mask splits an IP into two parts: the **network** part (which street) and the **host** part (which house).
 
-**Worked example with my numbers:** IP `10.33.128.30`, mask `255.255.255.0` (also written `/24`)
+**Worked example with my numbers:** IP `10.33.128.30`, mask `255.255.255.0` (also written `/24`, which means the first 24 bits, the first three numbers, are the network part)
 1. `255` means "this number must match", `0` means "this number can be anything".
 2. So the network is `10.33.128.x`, and my laptop is house number `30`.
 3. My phone `10.33.128.86` starts with `10.33.128` → **same network**, talk to it directly.
@@ -64,7 +72,7 @@ The mask splits an IP into two parts: the **network** part (which street) and th
 | Broadcast | Goes to every device on the network | `10.33.128.255` |
 | Default gateway | The way out to other networks | `10.33.128.86` (my phone) |
 
-**Counting hosts in a /24:** 32 bits − 24 = 8 bits left for hosts. 2⁸ = 256, minus the network address and the broadcast = **254 usable** (`.1` to `.254`).
+**Counting hosts in a /24:** 32 bits − 24 = 8 bits left for hosts. 2⁸ = 2×2×2×2×2×2×2×2 = 256 addresses, minus the network address and the broadcast = **254 usable** (`.1` to `.254`).
 
 **Why split networks?** Speed, safety (for example, a café keeps staff computers away from customer Wi-Fi), and easier control.
 
@@ -92,7 +100,7 @@ My phone hotspot is the DHCP server here. Remember **DORA**:
 1. **D**iscover: my laptop shouts "Any DHCP server out there?"
 2. **O**ffer: my phone says "You can have 10.33.128.30."
 3. **R**equest: my laptop says "I'll take it."
-4. **A**CK: my phone says "Confirmed. Your gateway and DNS are 10.33.128.86."
+4. **A**CK (short for acknowledge): my phone says "Confirmed. Your gateway and DNS are 10.33.128.86."
 
 - **Dynamic IP:** handed out by DHCP for a set time (a **lease**). Mine lasted about 4.5 hours. It can change next time.
 - **Static IP:** typed in by hand. Good for servers and printers that must stay at one address.
@@ -106,11 +114,11 @@ DNS is the internet's phone book: `google.com` → `142.251.140.238`.
 **Scenario: who gets asked, in order**
 1. **Hosts file** on my laptop (checked first, before any DNS).
 2. My laptop's **DNS cache**: "Did I look this up recently?"
-3. The **recursive server** (my phone passes the question to my carrier's one). It does the searching for me.
+3. The **recursive server** (my phone passes the question to my carrier's one; carrier = my mobile network). It does the searching for me.
 4. It asks a **root server**: "Who handles .com?"
-5. It asks the **.com TLD server**: "Who handles google.com?"
+5. It asks the **.com TLD server** (TLD = the last part of a name, like `.com`): "Who handles google.com?"
 6. It asks Google's **authoritative server**: "What's the IP?" → gets the real answer.
-7. The answer comes back to me and is **cached** for its TTL.
+7. The answer comes back to me and is **cached** (saved for later) for its TTL, which is how many seconds to keep it.
 
 | Server | Its one line |
 |---|---|
@@ -169,13 +177,18 @@ DNS is the internet's phone book: `google.com` → `142.251.140.238`.
 | Used for | Websites, email, downloads, payments, Netflix-style video | Live calls, online games, DNS questions |
 | Picture it as | A registered parcel with a signature | Shouting across the road |
 
+**The TCP handshake, in plain words:**
+1. **SYN:** my laptop: "Can we talk?"
+2. **SYN-ACK:** the server: "Yes. Can you hear me?"
+3. **ACK:** my laptop: "Yes." Now the data can flow.
+
 **Rule:** every byte must arrive → TCP. Speed matters more than a missing bit → UDP.
 
 ---
 
 ## 9. Network health and attacks
 
-- **ping** sends an ICMP "echo request" and waits for an "echo reply". It shows if a device answers, and how long the round trip took.
+- **ping** sends an ICMP "echo request" and waits for an "echo reply". (ICMP = the internet's little message system for tests and error notes.) It shows if a device answers, and how long the round trip took.
 - **Packet loss** = packets that never come back. 3 lost out of 20 = 3 ÷ 20 = **15%**.
 - **Good network:** 0% loss, and the fastest and slowest replies are close together.
 - **Weak network:** some loss and big swings (like 60 ms one moment, 900 ms the next).
@@ -341,7 +354,8 @@ Earlier session: IP `10.187.149.32`, gateway `10.187.149.25`. Different day, dif
 On interface `10.33.128.30` (my Wi-Fi card):
 - `10.33.128.86` → `62-03-03-55-b0-00` (dynamic) = my phone. **1** dynamic entry.
 - The static rows aren't devices: `10.33.128.255` and `255.255.255.255` are broadcast, `224.0.0.x` are multicast.
-- The `192.168.56.1` block is a virtual adapter (most likely VirtualBox, which uses this range). Ignored.
+- Broadcast = sent to every device on the network. Multicast = sent only to a group of devices that asked for it.
+- The `192.168.56.1` block is a virtual adapter, a pretend network card made by software (most likely VirtualBox, which uses this range). Ignored.
 
 ## Hex by hand
 
