@@ -228,129 +228,25 @@ My laptop is on my phone's hotspot.
 | Routers | many | Pass packets along |
 | Google's server | `142.251.140.238` | Has the page |
 
-**The key idea:** my laptop wants a page, but it only knows a **name**, `google.com`. Computers can only send to **IP addresses**, and on Wi-Fi they can only deliver to **MAC addresses**. Every step below happens because the step before it left a question that still needs an answer.
+**The key idea:** my laptop wants a page, but it only knows a **name**, `google.com`. Computers can only send to **IP addresses**, and on Wi-Fi they can only deliver to **MAC addresses**. Every step happens because the step before it left a question that still needs an answer.
 
-**The chain of questions (read this first):**
+**The whole story in one table.** Read it row by row. The last column of each row is the reason the next row happens.
 
-| # | The question my laptop has | Who answers it |
-|---|---|---|
-| 1 | "What's my own address?" | DHCP (my phone) |
-| 2 | "What's google.com's IP? Do I already know it?" | Hosts file and DNS cache, inside my laptop |
-| 3 | "I don't know it, so I must ask the DNS server (.86). Is .86 on my network?" | Subnet mask |
-| 4 | "It is. So what's .86's MAC, so Wi-Fi can deliver my question?" | ARP |
-| 5 | "Now I can ask: what's google.com's IP?" | DNS |
-| 6 | "Is Google on my network?" | Subnet mask |
-| 7 | "No. So I send to my gateway. Will every byte arrive?" | TCP handshake |
-| 8 | "Connection ready. How does my request travel?" | Packets |
-| 9 | "How does my private address get onto the internet?" | NAT (my phone) |
-| 10 | "How does it reach Google?" | Routers, hop by hop |
-| 11 | "How does the page get back to me?" | The same chain, backwards |
+| # | Step | Why it starts | What happens (my numbers) | Leads to |
+|---|---|---|---|---|
+| 1 | **DHCP** | I just joined the hotspot and have no IP | Laptop: "Any DHCP server?" → Phone: "Take `10.33.128.30`. Your gateway and DNS server are both `.86`" | I have an address. I type `google.com` |
+| 2 | **Hosts file and cache** | I typed a name, but I need an IP to send anything | Windows checks the hosts file, then the DNS cache. Neither has google.com. Nothing has left my laptop yet | I must ask the DNS server, `.86` |
+| 3 | **Subnet mask** | Before sending to `.86`: deliver it myself, or give it to the gateway? | `10.33.128.86` starts with `10.33.128`, same as me → same network, deliver it myself | I need `.86`'s MAC, because Wi-Fi delivers by MAC |
+| 4 | **ARP** | My DNS question is ready, but I don't know `.86`'s MAC | Laptop to everyone: "Who has `.86`?" → Phone: "Me, `62-03-03-55-b0-00`". Saved in ARP cache | The waiting DNS question can now be sent |
+| 5 | **DNS** | I can finally deliver my question | Laptop → phone → carrier's recursive server → root → .com TLD → Google's server. Answer: `142.251.140.238`. Saved in cache | I know Google's IP |
+| 6 | **Subnet mask** | How do I reach `142.251.140.238`? | It doesn't start with `10.33.128` → not my network → send to the gateway `.86`. I know its MAC from row 4, so no new ARP | Everything for Google goes to my phone |
+| 7 | **TCP handshake** | A web page must arrive complete | "Can we talk?" (SYN) → "Yes, can you hear me?" (SYN-ACK) → "Yes" (ACK). These travel the same road as rows 8 to 10 | Connection open. Send the request |
+| 8 | **Packets** | The request is ready to travel | Cut into packets: from `.30`, to `142.251.140.238`, TTL 128. Each delivered to my phone's MAC | The packets are at my phone |
+| 9 | **NAT** | `.30` is private, so the internet can't reply to it | Phone swaps `.30` for its public IP and notes "this belongs to `.30`" | The packets can go out on the internet |
+| 10 | **Routers** | Google is many networks away | Each router passes it one step closer and takes 1 off the TTL. About 14 hops | Google gets my request |
+| 11 | **Reply** | Google sends the page | Sent to my phone's public IP → routers → phone's NAT list says "`.30`" → my laptop → TCP puts the packets in order | The page appears |
 
-> **ARP doesn't talk to DNS.** ARP only finds a MAC. It runs because my laptop wanted to send its DNS question to the phone and needed the phone's MAC to do it. The hosts file check happened even earlier, inside my laptop, before anything was sent.
-
----
-
-### Step 1: DHCP gives me an address
-**Why now:** I just joined the hotspot and have no IP at all. Without one, I can't send anything.
-1. Laptop shouts: "Any DHCP server out there?" (Discover)
-2. Phone: "Take `10.33.128.30`." (Offer)
-3. Laptop: "I'll take it." (Request)
-4. Phone: "Confirmed. Your gateway is `.86` and your DNS server is `.86`." (ACK)
-
-**Result:** I have my IP, and I know who to ask for DNS (`.86`) and where to send anything for outside (`.86`).
-➜ **Next:** I type `google.com` in the browser.
-
-### Step 2: Look inside my own laptop first
-**Why now:** I typed a name, but I need an IP to send anything.
-1. My browser asks Windows: "What's the IP for `google.com`?"
-2. Windows checks the **hosts file**. No line for google.com.
-3. Windows checks its **DNS cache**. Nothing saved (or it ran out).
-
-**Result:** nothing inside my laptop knows the IP. Nothing has left the laptop yet.
-➜ **Next:** I must ask the DNS server. Step 1 told me that's `.86`.
-
-### Step 3: Is the DNS server on my network?
-**Why now:** before sending anything to `.86`, my laptop must decide: deliver it straight there, or hand it to the gateway?
-1. My network is `10.33.128.x` (my mask `255.255.255.0` says the first three numbers must match).
-2. `10.33.128.86` starts with `10.33.128` → **yes, same network**. Deliver it directly.
-
-**Result:** deliver straight to `.86`. But Wi-Fi delivers by **MAC**, and I only know `.86`'s IP.
-➜ **Next:** find `.86`'s MAC.
-
-### Step 4: ARP finds the phone's MAC
-**Why now:** I have the DNS question ready, but can't deliver it without the MAC.
-1. Laptop shouts to everyone: "Who has `10.33.128.86`?"
-2. Phone: "That's me, `62-03-03-55-b0-00`."
-3. Laptop saves it in its ARP cache.
-
-**Result:** I can now deliver anything to my phone.
-➜ **Next:** send the DNS question that was waiting.
-
-### Step 5: DNS turns the name into an IP
-**Why now:** the question "what's google.com's IP?" can finally be delivered.
-1. Laptop → phone: "What's google.com's IP?" (over UDP: one small question, one small answer)
-2. Phone passes it to my carrier's **recursive server**.
-3. Recursive server → root ("ask .com") → .com TLD ("ask Google's server") → Google's authoritative server ("`142.251.140.238`").
-4. The answer comes back: carrier → phone → my laptop.
-5. Laptop saves it in the DNS cache for its TTL.
-
-**Result:** I know Google's IP: `142.251.140.238`.
-➜ **Next:** decide how to reach it.
-
-### Step 6: Is Google on my network?
-**Why now:** same check as Step 3, now for Google.
-1. Does `142.251.140.238` start with `10.33.128`? **No.**
-2. So I can't deliver it myself. I hand it to my **default gateway**, `.86`.
-3. I already know `.86`'s MAC from Step 4, so **no new ARP is needed**.
-
-**Result:** everything for Google goes to my phone's MAC, with Google's IP written on it.
-➜ **Next:** open a connection with Google.
-
-### Step 7: TCP opens the connection
-**Why now:** a web page must arrive complete, so TCP first checks both sides can hear each other.
-1. Laptop: "Can we talk?" (SYN)
-2. Google: "Yes. Can you hear me?" (SYN-ACK)
-3. Laptop: "Yes." (ACK)
-
-These three short messages travel the same road my request will take in Steps 8 to 10 (to my phone, through NAT, across the routers). I explain that road once, below.
-
-**Result:** a connection is open.
-➜ **Next:** send the actual request: "please send me the google.com page".
-
-### Step 8: The request goes out in packets
-**Why now:** the connection is ready, so the request can travel.
-1. The request is put in packets.
-2. Each packet says: **from** `10.33.128.30`, **to** `142.251.140.238`, **TTL** 128.
-3. Each one is delivered over Wi-Fi to the phone's MAC (Step 6 decided that).
-
-**Result:** the packets are at my phone.
-➜ **Next:** my phone has to get them onto the internet.
-
-### Step 9: NAT swaps my address
-**Why now:** `10.33.128.30` is private. The internet can't send replies to it.
-1. Phone crosses out `10.33.128.30` and writes its own public IP.
-2. Phone writes in its NAT list: "this conversation belongs to `.30`".
-3. Phone sends the packets to my carrier.
-
-**Result:** the packets now carry an address the internet can reply to.
-➜ **Next:** cross the internet.
-
-### Step 10: Routers pass it along
-**Why now:** Google is many networks away.
-1. Each router reads the **to** address (`142.251.140.238`) and passes the packet one step closer.
-2. Each router takes 1 off the TTL: 128, 127, 126...
-3. About 14 hops later, it reaches Google (my tracert counted 14 to Google's DNS server).
-
-**Result:** Google gets my request.
-➜ **Next:** Google sends the page back.
-
-### Step 11: The page comes back
-**Why now:** Google has the request and sends the page.
-1. Google sends packets **to** my phone's public IP (that's all it ever saw).
-2. Routers carry them back (maybe on a different road).
-3. My phone checks its NAT list: "belongs to `.30`" → sends them to my laptop.
-4. TCP puts the packets back in order and asks again for any that went missing.
-5. The browser shows the page.
+> **ARP doesn't talk to DNS.** ARP only finds a MAC. It runs (row 4) because my laptop wanted to send its DNS question to the phone and needed the phone's MAC to do it. The hosts file check (row 2) happened even earlier, inside my laptop, before anything was sent.
 
 ---
 
@@ -358,10 +254,10 @@ These three short messages travel the same road my request will take in Steps 8 
 no address → **DHCP** → typed a name → **hosts file and cache** (nothing) → must ask `.86` → **mask** (same network) → **ARP** (get its MAC) → **DNS** (get Google's IP) → **mask** (not my network, use the gateway) → **TCP** (open the connection) → **packets** → **NAT** → **routers** → page comes back the same way
 
 **Where an attacker could get in:**
-- **Hosts file trick** at Step 2: malware adds a line, so I'm sent to a fake IP before DNS is even asked.
-- **ARP spoofing** at Step 4: the attacker answers "I'm `.86`" with their MAC, so my DNS question and everything after it goes through them first.
-- **DNS spoofing** at Step 5: a fake answer gives me the attacker's IP instead of Google's.
-- **DDoS** at Steps 10 to 11: Google's server is flooded, so my packets can't get through.
+- **Hosts file trick** at row 2: malware adds a line, so I'm sent to a fake IP before DNS is even asked.
+- **ARP spoofing** at row 4: the attacker answers "I'm `.86`" with their MAC, so my DNS question and everything after it goes through them first.
+- **DNS spoofing** at row 5: a fake answer gives me the attacker's IP instead of Google's.
+- **DDoS** at rows 10 to 11: Google's server is flooded, so my packets can't get through.
 
 ---
 
