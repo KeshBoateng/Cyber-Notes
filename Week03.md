@@ -1,15 +1,86 @@
-Day1:
-Operating systems is a program but special privileges on the hardware allows it to manage other programs aswell.
-Theyre the first ones to start when a computer turns on and all subsequent programs are launched by the OS
+# Week 3 notes: Windows and files
 
-Virtualization helps to hide the complexity of how data is scattered around blocks of memory
-With virtual memory programs can assume their memory always start from address 0.The actual physical location is hidden by the OS
-Dynamic memory allocation allows programs to have flexible memory sizes that appear to be continuous to the.This aids in multitasking of programs and better isolation
-of programs from one another in memory.so if a program does something wrong it can only trash its own memory without affecting that of another,This feature is known as memory protection
+**Memory chain for Day 1:**
+I press power → the **OS** starts first → it launches and manages every other program → it gives each program its own pretend memory (**virtual memory**) → so one broken program can't wreck the others (**memory protection**) → the **kernel** does the heavy work, small **tools** do the rest
 
-UNIX-Seperating the OS into 2 parts
-Kernel;-memory management,multitasking and dealing with IO
-a set of useful tools
+---
+
+## Day 1: What an operating system does
+
+**Operating system (OS)** = a program, but a special one:
+- It has **special powers over the hardware** that normal programs don't get.
+- It's the **first program to start** when the computer turns on.
+- **Every other program is launched by it.** Chrome, Word and games all start because the OS started them.
+
+**Picture it as a kitchen:**
+- The **hardware** is the kitchen: the stoves are the CPU (the part that does the thinking), the fridge shelves are the RAM (the fast short-term memory).
+- The **programs** are the cooks.
+- The **OS** is the kitchen manager. It decides which cook uses which stove and which shelf, and stops cooks from fighting over them.
+
+### The OS's 5 jobs
+
+| # | Job | In plain words | On my laptop |
+|---|---|---|---|
+| 1 | Run programs (**multitasking**) | Shares the CPU between programs by switching between them very fast | Chrome, WhatsApp and music all running "at once" |
+| 2 | Manage **memory** | Gives each program its own space in RAM and takes it back when it closes | Closing Chrome frees its RAM for other programs |
+| 3 | Manage **files and storage** | Keeps track of where every file sits on the drive, in folders | Saving Week03.md to my Documents folder |
+| 4 | Handle **input and output** (I/O) | Talks to the hardware through **drivers** (small programs that know each device) | Keyboard presses, the screen, my Wi-Fi card |
+| 5 | **Security and users** | Separate user accounts, passwords, and keeping programs out of each other's memory | Signing in to Windows; one app can't read another's memory |
+
+### Virtual memory and memory protection
+
+**The problem:** RAM is one big row of numbered boxes (addresses). Programs start and stop all the time, so free space ends up scattered in pieces all over RAM.
+
+**The OS's trick (virtual memory):** every program is told "your memory starts at address 0 and runs in one straight line". The OS secretly keeps a map of where each piece really is.
+
+**Scenario: Chrome and Word open together** (the RAM numbers are made up, just for the example)
+1. I open Chrome. It thinks its memory starts at **address 0**. Really, the OS put it at RAM box **5000**.
+2. I open Word. It also thinks it starts at **address 0**. Really, it's at RAM box **9000**.
+3. Both programs say "address 0", and the OS's map turns each one into the right real box.
+4. Chrome opens 20 tabs and asks for more space. The OS finds free boxes wherever there's room, maybe box 12000, but Chrome still sees one smooth, unbroken block. This is **dynamic memory allocation**: a program's memory can grow and shrink while it runs.
+5. Chrome crashes and starts writing rubbish. It can only reach **its own** boxes, because it only knows its own map. Word is safe. This is **memory protection**.
+
+**Picture it as a hostel:** every student's key says "Room 1", but the warden (the OS) knows each student's real room number. Nobody can open another student's room, so one messy student can't trash anyone else's room.
+
+**Why this matters for security:** memory protection is what stops a bad program from reading another program's secrets, like a password typed into Chrome.
+
+### UNIX: split the OS into 2 parts
+
+| Part | What it does | Picture it as |
+|---|---|---|
+| **Kernel** | The core: memory management, multitasking, and input/output | The engine of a car |
+| **Useful tools** | Lots of small programs for everyday jobs, like listing or copying files | The buttons and switches on the dashboard |
+
+Why split it? The kernel stays small and does only the important, risky work. Everything else is a separate tool that can be added or swapped.
+Linux (including the Kali on my USB) and macOS all come from this UNIX idea.
+
+---
+
+## Day 1 hands-on: my laptop
+
+### Windows edition (winver)
+
+| | Mine |
+|---|---|
+| Windows | Windows 11 |
+| Version | 21H2 |
+| OS Build | 22000.2538 |
+
+**What this means for security:** 21H2 was the very first version of Windows 11, and Microsoft has stopped sending it security updates.
+1. Someone finds a new hole in Windows.
+2. Microsoft fixes it, but only for versions it still supports.
+3. A laptop still on 21H2 never gets that fix, so the hole stays open.
+
+### Hardware (Settings → System → About)
+
+| Setting | Mine | What it means |
+|---|---|---|
+| Processor | AMD Ryzen 3 3300U with Radeon Vega Mobile Gfx, 2.10 GHz | The CPU, the brain. "Radeon Vega Mobile Gfx" means the graphics chip is built into it. 2.10 GHz = about 2.1 billion ticks a second |
+| Installed RAM | 8.00 GB (5.92 GB usable) | About 2 GB is missing because the built-in graphics borrows part of the RAM as its own video memory |
+| System type | 64-bit operating system, x64-based processor | A 64-bit system can use much more RAM. 32-bit Windows could only use about 4 GB |
+| Edition | Windows 11 Pro | Pro has extras Home doesn't, like BitLocker, which scrambles the whole drive so a thief who steals the laptop can't read the files |
+
+---
 
 ## tracert -d 8.8.8.8 (28 Dec)
 
@@ -23,25 +94,28 @@ How tracert works: it sends a packet that's allowed 1 hop, then 2, then 3, and s
 
 | Hops | Addresses | Where my packet is | Time |
 |---|---|---|---|
-| 1 | 10.147.201.20 | My own gateway, the first door out (private address) | 3 ms |
+| 1 | 10.147.201.20 | My own gateway (my phone), the first door out. Private address | 3 ms |
 | 2 | * * * | A router that doesn't answer tracert. It still passed my packet on, because hop 3 answered | none |
 | 3 to 6 | 10.30.x.x, 10.33.x.x | Still private, so still inside my internet provider's network | about 40 ms |
 | 7 to 8 | 196.201.2.x | First public addresses. Probably where my provider hands my traffic to the wider internet (my guess from the addresses) | about 45 ms |
 | 9 to 10 | 172.253.x.x | Inside Google's network | about 55 ms |
 | 11 | 8.8.8.8 | Arrived at Google's DNS server | about 60 ms |
 
-### What I learned
+### What I learned from tracert
 - 10.x.x.x = still inside my home or my provider. First public address = I've left them.
 - A * * * line in the middle = a router staying quiet, not a broken path.
 - The jump from 3 ms (hop 1) to about 40 ms (hop 3) is the trip from my gateway into my provider's network.
-- Same phone hotspot both times, but my gateway changed: Week 2 it was `10.33.128.86`, today `10.147.201.20`.
--My phone picks a new private address range each time I turn the hotspot on.
+- Same phone hotspot both times, but my gateway changed: Week 2 it was `10.33.128.86`, today `10.147.201.20`. My phone picks a new private address range each time I turn the hotspot on.
 - In Week 2 I got 14 hops, today 11. The likely reason: my mobile network sent my traffic along a different path that day.
 
-2.Windows 11 Version 21H2 OS Build 22000.2538
+---
 
-Processor:AMD Ryzen 3 3300U with Radeon Vega Mobile Gfx     2.10 GHz
-Installed RAM:8.00 GB (5.92 GB usable)
-System type:64-bit operating system, x64-based processor
-Edition:Windows 11 pro
+## Quick revision (Day 1)
 
+1. **OS:** the first program to start. It launches and manages all the others.
+2. **5 jobs:** run programs, manage memory, manage files, handle input/output, keep things secure.
+3. **Virtual memory:** every program thinks it starts at address 0. The OS keeps the real map.
+4. **Memory protection:** a program can only touch its own memory.
+5. **UNIX:** kernel (the core) + small tools.
+6. **My laptop:** Windows 11 Pro 21H2, Ryzen 3 3300U, 8 GB RAM (5.92 usable), 64-bit.
+7. **tracert:** 11 hops to 8.8.8.8, hop 1 is my gateway.
