@@ -9,7 +9,7 @@ Each week has simple notes, a step-by-step scenario of how things work in real l
 |---|---|---|
 | [Week 1](Week01.md) | What security is, and how a computer starts | Offensive security and `dirb`, red vs blue team, Secure Boot, the CIA triad, client and server, the boot process, URLs, cookies, single point of failure |
 | [Week 2](Week02.md) | How the internet works | IP vs MAC, subnet masks, ARP, DHCP, DNS, packets and TTL, TCP vs UDP, ping and tracert, my hotspot labs, the full "I open google.com" story |
-| Week 3 | Windows and files | Coming next: the OS, folders, users, file signatures, hashes, searching |
+| [Week 3](Week03.md) | Windows and files | Day 1: what an operating system does, virtual memory, memory protection, UNIX kernel and tools. More to come: folders, users, file signatures, hashes, searching |
 
 ## How each week is laid out
 
