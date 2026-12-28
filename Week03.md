@@ -34,5 +34,14 @@ How tracert works: it sends a packet that's allowed 1 hop, then 2, then 3, and s
 - 10.x.x.x = still inside my home or my provider. First public address = I've left them.
 - A * * * line in the middle = a router staying quiet, not a broken path.
 - The jump from 3 ms (hop 1) to about 40 ms (hop 3) is the trip from my gateway into my provider's network.
-- Same phone hotspot both times, but my gateway changed: Week 2 it was `10.33.128.86`, today `10.147.201.20`. My phone picks a new private address range each time I turn the hotspot on.
+- Same phone hotspot both times, but my gateway changed: Week 2 it was `10.33.128.86`, today `10.147.201.20`.
+-My phone picks a new private address range each time I turn the hotspot on.
 - In Week 2 I got 14 hops, today 11. The likely reason: my mobile network sent my traffic along a different path that day.
+
+2.Windows 11 Version 21H2 OS Build 22000.2538
+
+Processor:AMD Ryzen 3 3300U with Radeon Vega Mobile Gfx     2.10 GHz
+Installed RAM:8.00 GB (5.92 GB usable)
+System type:64-bit operating system, x64-based processor
+Edition:Windows 11 pro
+
