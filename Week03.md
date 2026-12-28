@@ -15,7 +15,7 @@ a set of useful tools
 
 | Hops in total | Hop 1 address | Hop 1 = my gateway? (yes/no) | Lines with * * * | Times on the last line |
 |---|---|---|---|---|
-| 11 | 10.147.201.20 |  | 1 (hop 2) | 59 ms, 67 ms, 54 ms |
+| 11 | 10.147.201.20 | yes | 1 (hop 2) | 59 ms, 67 ms, 54 ms |
 
 ### Reading it line by line
 
