@@ -11,3 +11,27 @@ UNIX-Seperating the OS into 2 parts
 Kernel;-memory management,multitasking and dealing with IO
 a set of useful tools
 
+## tracert -d 8.8.8.8 (28 Dec)
+
+| Hops in total | Hop 1 address | Hop 1 = my gateway? (yes/no) | Lines with * * * | Times on the last line |
+|---|---|---|---|---|
+| 11 | 10.147.201.20 |  | 1 (hop 2) | 59 ms, 67 ms, 54 ms |
+
+### Reading it line by line
+
+How tracert works: it sends a packet that's allowed 1 hop, then 2, then 3, and so on. The router where the packet runs out sends back "it stopped here", so each router shows up as one line. The 3 times on each line are 3 tries.
+
+| Hops | Addresses | Where my packet is | Time |
+|---|---|---|---|
+| 1 | 10.147.201.20 | My own gateway, the first door out (private address) | 3 ms |
+| 2 | * * * | A router that doesn't answer tracert. It still passed my packet on, because hop 3 answered | none |
+| 3 to 6 | 10.30.x.x, 10.33.x.x | Still private, so still inside my internet provider's network | about 40 ms |
+| 7 to 8 | 196.201.2.x | First public addresses. Probably where my provider hands my traffic to the wider internet (my guess from the addresses) | about 45 ms |
+| 9 to 10 | 172.253.x.x | Inside Google's network | about 55 ms |
+| 11 | 8.8.8.8 | Arrived at Google's DNS server | about 60 ms |
+
+### What I learned
+- 10.x.x.x = still inside my home or my provider. First public address = I've left them.
+- A * * * line in the middle = a router staying quiet, not a broken path.
+- The jump from 3 ms (hop 1) to about 40 ms (hop 3) is the trip from my gateway into my provider's network.
+- In Week 2 I got 14 hops. Today it's 11, because I was on a different network (different address range).
