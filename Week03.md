@@ -73,6 +73,20 @@ Linux (including the Kali on my USB) and macOS all come from this UNIX idea.
 | Lease Obtained | Mon 28 Dec 2026, 8:19:22 PM | |
 | Lease Expires | Tue 29 Dec 2026, 12:45:57 AM | About 4.5 hours, same as in Week 2 |
 
+**What a lease is:** my IP isn't mine to keep. My phone (`10.147.201.20`) **lends** it to my laptop for a set time. That loan is the **lease**.
+
+**Picture it as a hostel room:** the warden (my phone) gives me Room 30 (`.30`) until a set time. If I want to stay, I go back and ask for more time before it runs out. If I leave and come back later, I might get a different room.
+
+**Scenario: my lease today**
+1. **8:19 PM:** my laptop joins the hotspot. My phone lends it `10.147.201.30` until **12:45 AM** (about 4.5 hours).
+2. **About 10:30 PM** (halfway): my laptop quietly asks my phone, "Can I keep `.30` a bit longer?" My phone says yes, and the end time moves later. I never notice.
+3. **If my laptop can't ask** (it was asleep or off the hotspot) and 12:45 AM passes, the loan ends and `.30` goes back to my phone.
+4. **Next time I connect,** I go through DORA again and might get a different address. If my phone also picked a new range, like it did between Week 2 and today, the address will definitely be different.
+
+**Commands to see it happen** (my Wi-Fi drops for a few seconds in between):
+- `ipconfig /release` = hand the address back now.
+- `ipconfig /renew` = ask for one again. Lease Obtained in `ipconfig /all` then shows the new time.
+
 **Week 2 vs today: what changed and what didn't**
 
 | | Week 2 (15 Nov) | Today (28 Dec) | Changed? |
