@@ -58,6 +58,54 @@ Linux (including the Kali on my USB) and macOS all come from this UNIX idea.
 
 ## Day 1 hands-on: my laptop
 
+### My real network results today (ipconfig /all and nslookup, 28 Dec)
+
+**My Wi-Fi card (Wireless LAN adapter Wi-Fi 3), on my phone's hotspot:**
+
+| Setting | Value | Whose |
+|---|---|---|
+| IPv4 Address | `10.147.201.30` | My laptop |
+| Physical Address (MAC) | `4C-EB-BD-13-28-EF` | My laptop's Wi-Fi card |
+| Subnet Mask | `255.255.255.0` | Network is `10.147.201.x` |
+| Default Gateway | `10.147.201.20` | My phone |
+| DHCP Server | `10.147.201.20` | My phone |
+| DNS Servers | `10.147.201.20` | My phone (passes questions on) |
+| Lease Obtained | Mon 28 Dec 2026, 8:19:22 PM | |
+| Lease Expires | Tue 29 Dec 2026, 12:45:57 AM | About 4.5 hours, same as in Week 2 |
+
+**Week 2 vs today: what changed and what didn't**
+
+| | Week 2 (15 Nov) | Today (28 Dec) | Changed? |
+|---|---|---|---|
+| My IPv4 | `10.33.128.30` | `10.147.201.30` | Yes |
+| Gateway, DHCP and DNS (my phone) | `10.33.128.86` | `10.147.201.20` | Yes |
+| My MAC | `4C-EB-BD-13-28-EF` | `4C-EB-BD-13-28-EF` | **No** |
+
+**The lesson:** the IP address is given by the network, so it changes when the network changes (my phone picked a new range for the hotspot). The MAC address is built into the Wi-Fi card, so it stays the same.
+
+**The other adapters in the list:**
+- **VirtualBox Host-Only (`192.168.56.1`):** a pretend network card that VirtualBox makes so my laptop can talk to my virtual machines.
+- **Ethernet and the two Wi-Fi Direct adapters:** "Media disconnected", so not in use. Ignored.
+
+**Gmail's mail servers (nslookup -type=mx gmail.com):**
+
+| Preference | Mail server | Role |
+|---|---|---|
+| **5** | `gmail-smtp-in.l.google.com` | **Smallest number, so tried first** |
+| 10 | `alt1.gmail-smtp-in.l.google.com` | Backup 1 |
+| 20 | `alt2.gmail-smtp-in.l.google.com` | Backup 2 |
+| 30 | `alt3.gmail-smtp-in.l.google.com` | Backup 3 |
+| 40 | `alt4.gmail-smtp-in.l.google.com` | Backup 4 |
+
+**Scenario: someone emails a Gmail address**
+1. Their mail server asks DNS: "Where do I deliver mail for gmail.com?" (an MX lookup)
+2. DNS gives back this list of 5 servers with their preference numbers.
+3. It tries the **smallest number first**: preference 5.
+4. If that server doesn't answer, it tries 10, then 20, and so on.
+5. So Gmail still gets its mail even if one server is down. That's redundancy, like the spare in Week 1.
+
+The answer was "non-authoritative" because my phone (`10.147.201.20`) passed my question on, and the answer came back through it.
+
 ### Windows edition (winver)
 
 | | Mine |
@@ -119,3 +167,5 @@ How tracert works: it sends a packet that's allowed 1 hop, then 2, then 3, and s
 5. **UNIX:** kernel (the core) + small tools.
 6. **My laptop:** Windows 11 Pro 21H2, Ryzen 3 3300U, 8 GB RAM (5.92 usable), 64-bit.
 7. **tracert:** 11 hops to 8.8.8.8, hop 1 is my gateway.
+8. **IP vs MAC:** my IP changed between Week 2 and today, my MAC didn't.
+9. **MX:** smallest preference number is tried first. For Gmail that's 5.
