@@ -34,4 +34,5 @@ How tracert works: it sends a packet that's allowed 1 hop, then 2, then 3, and s
 - 10.x.x.x = still inside my home or my provider. First public address = I've left them.
 - A * * * line in the middle = a router staying quiet, not a broken path.
 - The jump from 3 ms (hop 1) to about 40 ms (hop 3) is the trip from my gateway into my provider's network.
-- In Week 2 I got 14 hops. Today it's 11, because I was on a different network (different address range).
+- Same phone hotspot both times, but my gateway changed: Week 2 it was `10.33.128.86`, today `10.147.201.20`. My phone picks a new private address range each time I turn the hotspot on.
+- In Week 2 I got 14 hops, today 11. The likely reason: my mobile network sent my traffic along a different path that day.
