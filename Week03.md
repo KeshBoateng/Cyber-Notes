@@ -239,6 +239,31 @@ A **file system** is the drive's filing method: how it stores files and remember
 3. FAT32 has no permissions, so the "only me" rule is lost on the way.
 4. I lose the USB. Whoever finds it can open the file.
 
+### NTFS up close (from TryHackMe: Windows Fundamentals 1)
+
+NTFS fixes the things the older FAT file systems couldn't do:
+
+| NTFS can | In plain words | FAT32 can't |
+|---|---|---|
+| **Journaling** | Keeps a log of changes it's about to make, so it can repair itself after a crash | No log, so a crash can leave folders broken |
+| **Files over 4 GB** | One file can be any size | Max 4 GB per file |
+| **Permissions** | Set who may open or change each file and folder | Anyone can open anything |
+| **Compression** | Squeezes files smaller to save space. They still open normally | No |
+| **Encryption (EFS)** | EFS = Encrypting File System. Scrambles chosen files so only my account can read them | No |
+
+**Scenario: journaling during a power cut (dumsor)**
+1. I'm moving a folder. NTFS first writes in its log: "about to move folder X from Downloads to Documents."
+2. Halfway through, the lights go off and my laptop dies.
+3. When it starts again, NTFS reads its log: "a move was half done."
+4. It finishes the move or undoes it, so the folder ends up in one place, not broken in between.
+5. On FAT32 there's no log, so the drive may need a repair check (`chkdsk`, Windows' disk-checking tool), and folders can be damaged.
+
+Note: the journal protects the drive's **filing system** (which folders and files exist and where). A document I was in the middle of saving can still lose its last changes, so save often.
+
+**EFS vs BitLocker** (both need Pro, which I have):
+- **EFS** locks **chosen files**, tied to my account.
+- **BitLocker** locks the **whole drive** (Day 1).
+
 ### Users, administrators and UAC
 
 | Account | Can do | Picture it as |
@@ -266,4 +291,5 @@ A **file system** is the drive's filing method: how it stores files and remember
 3. **Paths:** start at `C:\`. My files live under `C:\Users\HP\`.
 4. **System32:** core of Windows, never delete from it. **AppData:** hidden, where malware likes to hide.
 5. **NTFS** has permissions. **FAT32** and **exFAT** don't. FAT32 can't hold files over 4 GB.
-6. **Standard user** vs **administrator**. **UAC** = the "allow changes?" box. Never press Yes on one I didn't expect.
+6. **NTFS extras:** journaling (repairs itself after a crash), compression, and EFS (encrypts chosen files).
+7. **Standard user** vs **administrator**. **UAC** = the "allow changes?" box. Never press Yes on one I didn't expect.
