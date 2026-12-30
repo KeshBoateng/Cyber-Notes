@@ -290,6 +290,33 @@ NTFS lets each file and folder have its own list of who can do what. There are 6
 
 **See it on my laptop:** right-click any file or folder → **Properties** → **Security** tab. It lists each user and which of these 6 they have.
 
+### Alternate Data Streams (ADS): a hidden extra page inside a file (from TryHackMe: Windows Fundamentals 1)
+
+**The picture:** a file is an envelope.
+- The **main letter** inside is what I see when I open the file. NTFS calls it the main data stream, `$DATA`. Every file has one.
+- An **ADS** is a **hidden second sheet** tucked in behind the letter, in the same envelope.
+- File Explorer only shows me the main letter. It doesn't show the hidden sheet, and the file size it shows doesn't count it.
+- Only NTFS can do this. Copy the file to a FAT32 USB and the hidden sheets are dropped.
+
+**Good use. Scenario: downloading a file**
+1. I download `report.pdf` in Chrome.
+2. Windows saves the PDF as the main letter, and tucks in a hidden sheet called `Zone.Identifier` that says `ZoneId=3`. Zone 3 means "this came from the internet".
+3. When I open it, Windows reads that hidden sheet and warns me: "This file came from another computer..." (or Office opens it in Protected View).
+4. If I trust it, Properties → tick **Unblock** removes that hidden sheet, and the warning stops.
+
+**Bad use. Scenario: malware hiding something**
+1. An attacker takes a harmless file, `notes.txt`, that just says "hello".
+2. They hide a bad script inside it as a second stream, `notes.txt:evil`.
+3. In Explorer, `notes.txt` still looks tiny and opens to "hello". Nothing looks wrong.
+4. The bad script is still there, waiting to be run by another program.
+
+**Try it on my laptop (safe, it only reads)**, in PowerShell:
+1. `cd Downloads`
+2. `Get-Item .\somefile.pdf -Stream *` lists every stream. A downloaded file shows `:$DATA` (the main letter) and `Zone.Identifier` (the hidden sheet).
+3. `Get-Content .\somefile.pdf -Stream Zone.Identifier` shows what the hidden sheet says, like `ZoneId=3`.
+
+Swap `somefile.pdf` for the name of any file I downloaded.
+
 ### Users, administrators and UAC
 
 | Account | Can do | Picture it as |
@@ -319,4 +346,5 @@ NTFS lets each file and folder have its own list of who can do what. There are 6
 5. **NTFS** has permissions. **FAT32** and **exFAT** don't. FAT32 can't hold files over 4 GB.
 6. **NTFS extras:** journaling (repairs itself after a crash), compression, and EFS (encrypts chosen files).
 7. **NTFS permissions**, smallest to biggest: Read, Write, Read & Execute, List Folder Contents, Modify (can delete), Full Control (can also change permissions).
-8. **Standard user** vs **administrator**. **UAC** = the "allow changes?" box. Never press Yes on one I didn't expect.
+8. **ADS:** a hidden extra stream inside an NTFS file. Good: Zone.Identifier marks downloads. Bad: malware hides there.
+9. **Standard user** vs **administrator**. **UAC** = the "allow changes?" box. Never press Yes on one I didn't expect.
