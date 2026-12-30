@@ -183,3 +183,7 @@ How tracert works: it sends a packet that's allowed 1 hop, then 2, then 3, and s
 7. **tracert:** 11 hops to 8.8.8.8, hop 1 is my gateway.
 8. **IP vs MAC:** my IP changed between Week 2 and today, my MAC didn't.
 9. **MX:** smallest preference number is tried first. For Gmail that's 5.
+
+
+Day2
+
