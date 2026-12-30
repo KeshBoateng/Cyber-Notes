@@ -266,7 +266,7 @@ Note: the journal protects the drive's **filing system** (which folders and file
 
 ### NTFS permissions: who may do what (from TryHackMe: Windows Fundamentals 1)
 
-NTFS lets each file and folder have its own list of who can do what. There are 6 permissions, and each one is a step up from the one before:
+NTFS lets each file and folder have its own list of who can do what. There are 6 permissions, listed here from smallest to biggest:
 
 | Permission | On a folder | On a file |
 |---|---|---|
@@ -318,5 +318,5 @@ NTFS lets each file and folder have its own list of who can do what. There are 6
 4. **System32:** core of Windows, never delete from it. **AppData:** hidden, where malware likes to hide.
 5. **NTFS** has permissions. **FAT32** and **exFAT** don't. FAT32 can't hold files over 4 GB.
 6. **NTFS extras:** journaling (repairs itself after a crash), compression, and EFS (encrypts chosen files).
-7. **NTFS permissions:** Read → Write → Read & Execute → Modify (can delete) → Full Control (can also change permissions).
+7. **NTFS permissions**, smallest to biggest: Read, Write, Read & Execute, List Folder Contents, Modify (can delete), Full Control (can also change permissions).
 8. **Standard user** vs **administrator**. **UAC** = the "allow changes?" box. Never press Yes on one I didn't expect.
