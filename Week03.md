@@ -222,6 +222,25 @@ My user folder is `HP` (my Command Prompt starts at `C:\Users\HP>`). A file save
 `\` (backslash) separates folders on Windows. Linux uses `/` (Week 4).
 **AppData** is hidden on purpose: apps keep their settings there, and malware likes to hide there too.
 
+#### %windir%: a nickname for the Windows folder (from TryHackMe: Windows Fundamentals 1)
+
+The Windows folder is **usually** `C:\Windows`, but it doesn't have to be. It can sit on another drive (like `D:\Windows`) or in a different folder.
+
+So Windows keeps **environment variables**: saved nicknames that point to important places and facts about the system (where Windows is, where temporary files go, how many processors there are). The one for the Windows folder is `%windir%`. The `%` signs around it mean "swap this nickname for the real value".
+
+**Scenario: saving Mum in my phone as "Mum"**
+1. I don't call Mum by typing her number. I tap "Mum".
+2. If she changes her number, I update it once, and "Mum" still works.
+3. In the same way, a program doesn't say "go to `C:\Windows`". It says "go to `%windir%`".
+4. If Windows sits on `D:` on some PC, `%windir%` points there, and the program still works.
+
+**Try it on my laptop (safe, it only shows things):**
+1. Windows key + R → type `%windir%` → Enter. It opens the Windows folder.
+2. In Command Prompt, `echo %windir%` prints where it is (most likely `C:\Windows`).
+3. `echo %temp%` prints my temporary-files folder (most likely `C:\Users\HP\AppData\Local\Temp`).
+
+**System32 reminder:** it's inside `%windir%` and holds the files Windows needs to run. Deleting anything there can stop Windows from starting.
+
 ### File systems: how a drive keeps files
 
 A **file system** is the drive's filing method: how it stores files and remembers where each one is.
@@ -342,7 +361,7 @@ Swap `somefile.pdf` for the name of any file I downloaded.
 1. **Home vs Pro:** Pro adds BitLocker, Remote Desktop host and `gpedit.msc`. Mine is Pro.
 2. **Build number:** the exact update level. Mine is 22000, which is old.
 3. **Paths:** start at `C:\`. My files live under `C:\Users\HP\`.
-4. **System32:** core of Windows, never delete from it. **AppData:** hidden, where malware likes to hide.
+4. **System32:** core of Windows, never delete from it. **AppData:** hidden, where malware likes to hide. **`%windir%`:** a nickname that always points to the Windows folder, wherever it is.
 5. **NTFS** has permissions. **FAT32** and **exFAT** don't. FAT32 can't hold files over 4 GB.
 6. **NTFS extras:** journaling (repairs itself after a crash), compression, and EFS (encrypts chosen files).
 7. **NTFS permissions**, smallest to biggest: Read, Write, Read & Execute, List Folder Contents, Modify (can delete), Full Control (can also change permissions).
