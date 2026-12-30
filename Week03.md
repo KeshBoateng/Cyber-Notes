@@ -377,6 +377,30 @@ Swap `somefile.pdf` for the name of any file I downloaded.
 
 **Least privilege** (from Week 1): give each person only the rights their job needs.
 
+#### UAC up close (from TryHackMe: Windows Fundamentals 1)
+
+**The problem:** most people at home sign in as an administrator. Browsing the web or typing in Word doesn't need admin rights, but if malware sneaks in, it runs with **my** rights. If I'm an admin, so is the malware.
+
+**The fix (UAC, since Windows Vista):** even when an admin signs in, Windows runs their work with normal rights. Admin rights are only switched on for one action at a time, after a UAC prompt says yes.
+
+**Picture it as a hostel manager:** the manager owns the master key but keeps it in a locked drawer. Walking around the hostel, they carry only a normal key. Each time they need the master key, they have to stop and unlock the drawer on purpose.
+
+**The shield icon:** a small blue-and-yellow shield on a program's icon means "this will ask for admin rights when you run it".
+
+**Scenario: a standard user tries to install a program**
+1. I sign in as a **standard user** and see the program has a shield on its icon.
+2. I double-click it. A UAC box appears, already filled in with the **administrator's** name, asking for **the admin's password**.
+3. If someone types the admin password, it installs.
+4. If nobody types it, the box disappears after a while and **nothing installs**.
+5. So malware running as a standard user can't install itself without that password.
+
+| Who is signed in | What the UAC box asks for |
+|---|---|
+| An administrator | Just **Yes** or **No** |
+| A standard user | The **admin's password** |
+
+**One catch:** by default, UAC doesn't apply to the **built-in Administrator** account (the special account named "Administrator" that Windows creates itself). Anything run there gets full rights with no prompt, so it's best not to use it for everyday work.
+
 **Scenario: deciding on a UAC box**
 1. A box pops up: "Do you want to allow this app from an **unknown publisher** to make changes?"
 2. Ask: did **I** just start an installer myself, from a site I trust?
@@ -398,3 +422,4 @@ Swap `somefile.pdf` for the name of any file I downloaded.
 8. **ADS:** a hidden extra stream inside an NTFS file. Good: Zone.Identifier marks downloads. Bad: malware hides there.
 9. **Profiles:** made in `C:\Users\Name` on first login. **Groups:** a user gets every permission of every group they're in. See them in `lusrmgr.msc`.
 10. **Standard user** vs **administrator**. **UAC** = the "allow changes?" box. Never press Yes on one I didn't expect.
+11. **UAC:** admins run with normal rights until a prompt says yes. A shield icon means it will ask. Standard users must type the admin's password. The built-in Administrator account skips UAC.
