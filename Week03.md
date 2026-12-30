@@ -264,6 +264,32 @@ Note: the journal protects the drive's **filing system** (which folders and file
 - **EFS** locks **chosen files**, tied to my account.
 - **BitLocker** locks the **whole drive** (Day 1).
 
+### NTFS permissions: who may do what (from TryHackMe: Windows Fundamentals 1)
+
+NTFS lets each file and folder have its own list of who can do what. There are 6 permissions, and each one is a step up from the one before:
+
+| Permission | On a folder | On a file |
+|---|---|---|
+| **Read** | See what's inside | Open and look at it |
+| **Write** | Add new files and folders | Change what's in it |
+| **Read & Execute** | See what's inside and run programs in it | Open it, and run it if it's a program |
+| **List Folder Contents** | Same as Read & Execute, but for folders only | Doesn't apply to files |
+| **Modify** | Read, write **and delete** | Read, write **and delete** |
+| **Full Control** | Everything, **plus** change who has which permission | Everything, **plus** change who has which permission |
+
+**Modify vs Full Control:** both let you delete. Only **Full Control** lets you change the permissions themselves (and take ownership). So Full Control is the master key.
+
+**Scenario: my hostel room (a folder) and my roommates**
+1. **Read:** a visitor can look around my room but touch nothing.
+2. **Write:** a friend can drop new things into my room.
+3. **Read & Execute:** a friend can look around and use my kettle (run a program).
+4. **Modify:** my roommate can look, add, change and throw things away.
+5. **Full Control:** only I (or the hall manager) can do all that **and** decide who else gets a key.
+
+**Why security cares:** give each person the lowest permission their job needs (least privilege again). If a malware program runs as an account with **Full Control**, it can lock everyone else out.
+
+**See it on my laptop:** right-click any file or folder → **Properties** → **Security** tab. It lists each user and which of these 6 they have.
+
 ### Users, administrators and UAC
 
 | Account | Can do | Picture it as |
@@ -292,4 +318,5 @@ Note: the journal protects the drive's **filing system** (which folders and file
 4. **System32:** core of Windows, never delete from it. **AppData:** hidden, where malware likes to hide.
 5. **NTFS** has permissions. **FAT32** and **exFAT** don't. FAT32 can't hold files over 4 GB.
 6. **NTFS extras:** journaling (repairs itself after a crash), compression, and EFS (encrypts chosen files).
-7. **Standard user** vs **administrator**. **UAC** = the "allow changes?" box. Never press Yes on one I didn't expect.
+7. **NTFS permissions:** Read → Write → Read & Execute → Modify (can delete) → Full Control (can also change permissions).
+8. **Standard user** vs **administrator**. **UAC** = the "allow changes?" box. Never press Yes on one I didn't expect.
