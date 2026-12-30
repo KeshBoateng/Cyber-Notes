@@ -184,6 +184,86 @@ How tracert works: it sends a packet that's allowed 1 hop, then 2, then 3, and s
 8. **IP vs MAC:** my IP changed between Week 2 and today, my MAC didn't.
 9. **MX:** smallest preference number is tried first. For Gmail that's 5.
 
+---
 
-Day2
+## Day 2: Windows editions, folders, file systems and users
 
+**Memory chain for Day 2:**
+which Windows I have → where everything lives (folders) → how the drive stores it (file system) → who is allowed to change it (users and UAC)
+
+### Windows editions and versions
+
+| Word | Means | Why security cares |
+|---|---|---|
+| **Version** | Windows 10 or Windows 11 | Old versions stop getting security fixes. Windows 10's ended on 14 Oct 2025 |
+| **Home** | The edition on most personal laptops | No BitLocker settings, no Group Policy editor, can't be a Remote Desktop host (a PC someone else can control from another computer) |
+| **Pro** | For work and power users | Has BitLocker, Remote Desktop host and the Group Policy editor (`gpedit.msc`, where you set rules for the whole PC) |
+| **Server** | Windows for servers (websites, logins for a whole office) | Active Directory, the system that manages everyone's logins in an office, runs on it (Phase 3) |
+| **Build number** | The exact update level | Attackers read it to guess which holes are still open |
+
+**On my laptop:** Windows 11 **Pro**, so I have BitLocker and `gpedit.msc`. My build is **22000**, while a recent one is 26100. The lower the build, the more old holes may still be open, which is another reason to run Windows Update.
+
+### The Windows folder tree
+
+**Picture it as a hostel block:**
+- `C:\` is the gate. Every path starts here (it's the **root** of drive C).
+- `Windows\` is the management office. Inside it, `System32\` is the core of Windows. **Never delete anything there.**
+- `Program Files\` holds 64-bit apps. `Program Files (x86)\` holds 32-bit apps.
+- `Users\` has one room per person. Each room has shelves: `Desktop`, `Documents`, `Downloads`, and a hidden one, `AppData`.
+
+**Scenario: walking to a file**
+My user folder is `HP` (my Command Prompt starts at `C:\Users\HP>`). A file saved in Documents lives at:
+1. `C:\` the gate
+2. `Users\` the student wing
+3. `HP\` my room
+4. `Documents\` my shelf
+5. So the full path is `C:\Users\HP\Documents\notes.txt`
+
+`\` (backslash) separates folders on Windows. Linux uses `/` (Week 4).
+**AppData** is hidden on purpose: apps keep their settings there, and malware likes to hide there too.
+
+### File systems: how a drive keeps files
+
+A **file system** is the drive's filing method: how it stores files and remembers where each one is.
+
+| Name | Found on | Good to know |
+|---|---|---|
+| **NTFS** | My Windows C: drive | Has permissions (who may open what), encryption (scrambling files so others can't read them), and a journal (a log of changes it was about to make) that helps fix things after a crash |
+| **FAT32** | Old or small USB drives, SD cards | Works on almost everything, but no single file can be bigger than 4 GB, and **no permissions** |
+| **exFAT** | Newer USB drives, big SD cards | Big files are fine, but still **no permissions** |
+| **ext4** | Linux (Week 4) | Linux's usual file system |
+
+**Scenario: why security cares**
+1. On my laptop (NTFS), a file is set so only my account can open it.
+2. I copy it to an old FAT32 USB.
+3. FAT32 has no permissions, so the "only me" rule is lost on the way.
+4. I lose the USB. Whoever finds it can open the file.
+
+### Users, administrators and UAC
+
+| Account | Can do | Picture it as |
+|---|---|---|
+| **Standard user** | Use apps and change their own files. Can't install for everyone or change system settings | A student who can rearrange their own room |
+| **Administrator** | Change anything, including `System32` and other users' files | The hall manager with the master key |
+
+**UAC (User Account Control)** = the "Do you want to allow this app to make changes to your device?" box. Even an administrator works with normal rights until they press **Yes**.
+
+**Least privilege** (from Week 1): give each person only the rights their job needs.
+
+**Scenario: deciding on a UAC box**
+1. A box pops up: "Do you want to allow this app from an **unknown publisher** to make changes?"
+2. Ask: did **I** just start an installer myself, from a site I trust?
+3. **No** → press **No**. Malware needs that Yes.
+4. **Yes** → read the publisher name. Is it the company I expected? (For example, Google LLC for Chrome.)
+5. The name matches → press **Yes**. It says "unknown publisher" or a name I don't expect → press **No**.
+
+**Rule:** never press Yes on a UAC box I didn't expect.
+
+## Quick revision (Day 2)
+
+1. **Home vs Pro:** Pro adds BitLocker, Remote Desktop host and `gpedit.msc`. Mine is Pro.
+2. **Build number:** the exact update level. Mine is 22000, which is old.
+3. **Paths:** start at `C:\`. My files live under `C:\Users\HP\`.
+4. **System32:** core of Windows, never delete from it. **AppData:** hidden, where malware likes to hide.
+5. **NTFS** has permissions. **FAT32** and **exFAT** don't. FAT32 can't hold files over 4 GB.
+6. **Standard user** vs **administrator**. **UAC** = the "allow changes?" box. Never press Yes on one I didn't expect.
