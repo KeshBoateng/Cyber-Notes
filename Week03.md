@@ -341,7 +341,37 @@ Swap `somefile.pdf` for the name of any file I downloaded.
 | Account | Can do | Picture it as |
 |---|---|---|
 | **Standard user** | Use apps and change their own files. Can't install for everyone or change system settings | A student who can rearrange their own room |
-| **Administrator** | Change anything, including `System32` and other users' files | The hall manager with the master key |
+| **Administrator** | Change anything: add or remove users, change groups and settings, even `System32` and other users' files | The hall manager with the master key |
+
+#### Seeing the accounts (from TryHackMe: Windows Fundamentals 1)
+
+**In Settings:** Start → type **Other users** → open it.
+- Admins see **Add someone else to this PC**. Standard users don't see that button at all.
+- Click an account → **Change account type** shows whether it's Administrator or Standard User. **Remove** deletes the account.
+
+**User profiles:** each account gets its own folder in `C:\Users` (for example `C:\Users\Max`, and mine is `C:\Users\HP`). Inside are the same shelves for everyone: Desktop, Documents, Downloads, Music, Pictures.
+
+**Scenario: a new student arrives at the hostel**
+1. The hall manager (an admin) adds the student's name to the list. That's **creating the account**.
+2. The room isn't set up yet. It's only made the **first time the student arrives**, which is the first login.
+3. On that first login, Windows shows "User Profile Service" for a while. That's Windows building the room: `C:\Users\Name` with its Desktop, Documents and the other shelves.
+4. From then on, the student walks straight into their ready room.
+
+#### Groups: clubs that hand out keys
+
+**lusrmgr.msc** (Local Users and Groups) shows every account and every group. Open it with Windows key + R → `lusrmgr.msc` → Enter. It has two folders: **Users** and **Groups**. (It's on Pro, which I have, but not on Home.)
+
+- A **group** is a set of permissions with a name, like "Administrators" or "Users".
+- An admin puts users into groups. A user **gets every permission of every group they're in**, and can be in several groups.
+
+**Scenario: hostel clubs**
+1. Joining the Football club gives you a key to the sports store.
+2. Joining the Library club gives you a key to the reading room.
+3. A student in both clubs has both keys.
+4. Leave a club and you hand back that club's key.
+5. Being in the **Administrators** group is like holding the hall manager's master key.
+
+**How I find answers in this room:** in `lusrmgr.msc` → **Users** list → the **Description** column says what each account is for. Double-click an account → **Member Of** tab shows which groups it's in.
 
 **UAC (User Account Control)** = the "Do you want to allow this app to make changes to your device?" box. Even an administrator works with normal rights until they press **Yes**.
 
@@ -366,4 +396,5 @@ Swap `somefile.pdf` for the name of any file I downloaded.
 6. **NTFS extras:** journaling (repairs itself after a crash), compression, and EFS (encrypts chosen files).
 7. **NTFS permissions**, smallest to biggest: Read, Write, Read & Execute, List Folder Contents, Modify (can delete), Full Control (can also change permissions).
 8. **ADS:** a hidden extra stream inside an NTFS file. Good: Zone.Identifier marks downloads. Bad: malware hides there.
-9. **Standard user** vs **administrator**. **UAC** = the "allow changes?" box. Never press Yes on one I didn't expect.
+9. **Profiles:** made in `C:\Users\Name` on first login. **Groups:** a user gets every permission of every group they're in. See them in `lusrmgr.msc`.
+10. **Standard user** vs **administrator**. **UAC** = the "allow changes?" box. Never press Yes on one I didn't expect.
