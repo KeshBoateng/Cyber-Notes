@@ -435,6 +435,29 @@ How I found them: **Users** list → the **Description** column. Double-click an
 6. **NTFS extras:** journaling (repairs itself after a crash), compression, and EFS (encrypts chosen files).
 7. **NTFS permissions**, smallest to biggest: Read, Write, Read & Execute, List Folder Contents, Modify (can delete), Full Control (can also change permissions).
 8. **ADS:** a hidden extra stream inside an NTFS file. Good: Zone.Identifier marks downloads. Bad: malware hides there.
-9. **Profiles:** made in `C:\Users\Name` on first login. **Groups:** a user gets every permission of every group they're in. See them in `lusrmgr.msc`.
+9. **Profiles:** made in `C:\Users\Name` on first login. **Groups:** a user gets every permission of every 
+group they're in. See them in `lusrmgr.msc`.
 10. **Standard user** vs **administrator**. **UAC** = the "allow changes?" box. Never press Yes on one I didn't expect.
 11. **UAC:** admins run with normal rights until a prompt says yes. A shield icon means it will ask. Standard users must type the admin's password. The built-in Administrator account skips UAC.
+
+
+
+
+
+Assignment
+C:\Windows\System32 - It contains the core of the windows operating system and its environment variables that allow the OS to run
+
+C:\Users\Saint - IT contains all the necessary files and folders for the user
+
+AppData- This is where apps store their settings and necessary files that allow them to run properly
+
+
+HANDS-ON
+whoami printed desktop-516db8b\kesh
+My account is an administrator
+It helps to prevent the use of elevated priviledges for everyday use and this preventing unintentional damage
+Hidden-AppData,.opera,NTUSER.DAT
+AppData-local,LocalLow,Roaming
+
+The (Get-ChildItem C:\Windows\System32).count printed 4779.Deleting unknown files is a bad idea because every file in the folder is essential to the core of the operating system and deleting it will break it
+
