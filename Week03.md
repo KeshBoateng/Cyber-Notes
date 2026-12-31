@@ -371,7 +371,16 @@ Swap `somefile.pdf` for the name of any file I downloaded.
 4. Leave a club and you hand back that club's key.
 5. Being in the **Administrators** group is like holding the hall manager's master key.
 
-**How I find answers in this room:** in `lusrmgr.msc` → **Users** list → the **Description** column says what each account is for. Double-click an account → **Member Of** tab shows which groups it's in.
+**My answers: TryHackMe Windows Fundamentals 1, Task 6** (found in `lusrmgr.msc` on the lab machine)
+
+| Question | My answer | What it means |
+|---|---|---|
+| Name of the other user account | `tryhackmebilly` | Besides the admin I was signed in as, the lab PC had one more normal account, listed under **Users** |
+| Groups this user is in | `Remote Desktop Users,Users` | Billy is an ordinary user who is also allowed to sign in to this PC from another computer (Remote Desktop) |
+| Built-in account for guest access | `Guest` | Windows makes a Guest account itself, for visitors with very limited rights. It's usually switched off |
+| The account description | `window$Fun1!` | Someone typed Billy's password into the **Description** box, where anyone who opens lusrmgr.msc can read it. That's a real security mistake to watch for |
+
+How I found them: **Users** list → the **Description** column. Double-click an account → **Member Of** tab shows its groups.
 
 **UAC (User Account Control)** = the "Do you want to allow this app to make changes to your device?" box. Even an administrator works with normal rights until they press **Yes**.
 
@@ -400,6 +409,12 @@ Swap `somefile.pdf` for the name of any file I downloaded.
 | A standard user | The **admin's password** |
 
 **One catch:** by default, UAC doesn't apply to the **built-in Administrator** account (the special account named "Administrator" that Windows creates itself). Anything run there gets full rights with no prompt, so it's best not to use it for everyday work.
+
+**My answer: TryHackMe Windows Fundamentals 1, Task 7**
+
+| Question | My answer | What it means |
+|---|---|---|
+| What does UAC mean? | `User Account Control` | The Windows feature behind the "Do you want to allow this app to make changes?" box, which keeps admin rights switched off until I say yes |
 
 **Scenario: deciding on a UAC box**
 1. A box pops up: "Do you want to allow this app from an **unknown publisher** to make changes?"
